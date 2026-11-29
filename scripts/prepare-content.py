@@ -2,11 +2,19 @@
 """Prepare static site content from locked source repositories.
 
 Outputs (all regenerated on every run, never hand-edited):
-  content/docs/5.0.0.dev/**   released SWIFT v5 docs (from ms-swift docs/v5/source_{zh,en})
+  content/docs/5.0.0.dev/**   docs section (from ms-swift docs/v5/source_{zh,en})
+  content/{blog,webui,services}/**  the other site sections, same source tree
+  content/catalog.json       model / dataset registry parsed from the models page
+  content/cli-params.json    parameter entries parsed from the cli page
   content/news.json           first News item of each README
   content/site-data.json      model registry count + source commits
   content/perf.json           validated perf snapshot or {status: pending}
   public/images/**            community/brand assets from ms-swift asset/
+
+Every published page lives in ms-swift docs/v5; content-sources.json lists the
+pages of each section. Source pages stay plain markdown (tables, lists) so IDE
+previews and GitHub render them; the long reference lists are converted here into
+components that read the generated JSON and offer search.
 
 Source baselines are locked in content-sources.json. Local dev reads sibling
 checkouts (override with SWIFT_REPO_DIR / TWINKLE_REPO_DIR / REGRESSION_DIR);
@@ -178,42 +186,290 @@ def yaml_str(s: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# SWIFT v5 docs: authored MDX, copied with editUrl injection
+# Publishing docs/v5 pages into the site sections
 # ---------------------------------------------------------------------------
 
+# section -> (folder under docs/v5/source_<lang>, output directory). The docs
+# section is the whole tree minus the section folders; the others are folders.
+SECTIONS = {
+    "docs": ("", WEB_ROOT / "content" / "docs" / VERSION),
+    "blog": ("blog", WEB_ROOT / "content" / "blog"),
+    "webui": ("webui", WEB_ROOT / "content" / "webui"),
+    "services": ("services", WEB_ROOT / "content" / "services"),
+}
+# (lang, source folder, output suffix); zh is required, en is skipped if absent.
+LANGS = (("zh", "source_zh", ".zh"), ("en", "source_en", ""))
+DIAGRAM_RE = re.compile(r'''!\[([^\]]*)\]\((?:\.\./)+assets/([^/)"\s]+)\)''')
+SITE_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 
-def copy_swift_v5(swift: Path, commit: str, pages):
-    pairs = [(swift / "docs/v5/source_en", ""), (swift / "docs/v5/source_zh", ".zh")]
-    count = 0
-    for src_root, suffix in pairs:
-        for page in pages:
-            rel = Path(page + ".mdx")
-            src = src_root / rel
+
+class Publisher:
+    """Copies published docs/v5 pages into the site and rewrites links between sections."""
+
+    def __init__(self, swift: Path, commit: str, release: dict):
+        self.swift, self.commit = swift, commit
+        self.release = release
+        self.catalog = None
+        self.cli_params = {"zh": [], "en": []}
+        self.counts = {}
+
+    def source(self, lang: str, rel: str) -> Path:
+        return self.swift / "docs/v5" / dict((l, f) for l, f, _ in LANGS)[lang] / rel
+
+    def url(self, section: str, page: str, lang: str) -> str:
+        body = "" if page == "index" else page + "/"
+        prefix = f"docs/{VERSION}/" if section == "docs" else f"{section}/"
+        return f"/{lang}/{prefix}{body}"
+
+    def map_link(self, target: str, section: str, page: str, lang: str) -> str:
+        """Resolve a relative markdown target; same-section targets stay relative."""
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith(("#", "/")):
+            return target
+        path, _, anchor = target.partition("#")
+        path = re.sub(r"\.mdx?$", "", path)
+        folder = SECTIONS[section][0]
+        page_dir = posixpath.dirname(page) if folder == "" else ""
+        rel = posixpath.normpath(posixpath.join(page_dir, path))
+        target_section = section if not rel.startswith("..") else "docs"
+        target_page = rel if target_section == section else rel[3:]
+        suffix = f"#{anchor}" if anchor else ""
+        unpublished = f"https://github.com/modelscope/ms-swift/blob/{self.commit}/"
+        if target_section == section:
+            # Same section: fumadocs resolves the published .mdx link at render time.
+            return target if (section, target_page) in self.published else unpublished + (
+                self.source(lang, self.rel(section, target_page)).relative_to(self.swift).as_posix() + suffix)
+        published = (target_section, target_page) in self.published and self.source(
+            lang, self.rel(target_section, target_page)).is_file()
+        if published:
+            return self.url(target_section, target_page, lang) + suffix
+        # Unpublished or untranslated target: point at the source file on GitHub.
+        return unpublished + self.source(lang, self.rel(target_section, target_page)).relative_to(self.swift).as_posix() + suffix
+
+    def rel(self, section: str, page: str) -> str:
+        folder = SECTIONS[section][0]
+        return f"{folder}/{page}.mdx" if folder else f"{page}.mdx"
+
+    def rewrite_links(self, text: str, section: str, page: str, lang: str) -> str:
+        return SITE_LINK_RE.sub(
+            lambda m: f"[{m.group(1)}]({self.map_link(m.group(2), section, page, lang)})", text
+        )
+
+    def publish_page(self, section: str, page: str):
+        folder, out_dir = SECTIONS[section]
+        written = []
+        for lang, _, suffix in LANGS:
+            src = self.source(lang, self.rel(section, page))
             if not src.is_file():
-                fail(f"release page missing: {src}")
-            dest = DOCS_OUT / rel.with_name(rel.stem + suffix + ".mdx")
-            dest.parent.mkdir(parents=True, exist_ok=True)
+                if lang == "zh":
+                    fail(f"release page missing: {src}")
+                continue
             text = src.read_text()
             # Source pages use standard markdown image syntax with a path relative to the mdx
             # file, so IDE markdown previews render them. The site serves the same files from
             # public/images/v5 (copy_assets); rewrite to the site component here.
-            text = re.sub(
-                r'''!\[([^\]]*)\]\((?:\.\./)+assets/([^/)"\s]+)\)''',
-                lambda m: f'<ArchitectureDiagram src="/images/v5/{m.group(2)}" alt="{m.group(1)}" />',
-                text,
+            text = DIAGRAM_RE.sub(
+                lambda m: f'<ArchitectureDiagram src="/images/v5/{m.group(2)}" alt="{m.group(1)}" />', text
             )
+            text = self.rewrite_links(text, section, page, lang)
+            if (section, page) == ("docs", "get-started/models-and-datasets"):
+                text = self.transform_catalog(text)
+            if (section, page) == ("docs", "interfaces/cli"):
+                text = self.transform_cli(text, lang, section, page)
             if "editUrl:" not in text:
-                url = f"https://github.com/modelscope/ms-swift/blob/{commit}/{src.relative_to(swift)}"
+                url = f"https://github.com/modelscope/ms-swift/blob/{self.commit}/{src.relative_to(self.swift)}"
                 text = re.sub(r"^---\n", f"---\neditUrl: {url}\n", text, count=1)
+            dest = out_dir / (page + suffix + ".mdx")
+            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(text)
-            count += 1
-    # 中英共用排序，只从英文源复制已发布目录的 metadata。
-    for folder in sorted({Path(page).parent for page in pages}):
-        src = swift / "docs/v5/source_en" / folder / "meta.json"
-        if not src.is_file():
-            fail(f"release metadata missing: {src}")
-        shutil.copy2(src, DOCS_OUT / folder / "meta.json")
-    print(f"[prepare-content] swift v5 docs: {count} files")
+            written.append(dest)
+        return written
+
+    def publish_meta(self, section: str, folder: str):
+        """Folder navigation order; zh is authored first, en is used when zh has none."""
+        rel = f"{folder}/meta.json" if folder else "meta.json"
+        for lang, _, _ in LANGS:
+            src = self.source(lang, f"{SECTIONS[section][0]}/{rel}" if SECTIONS[section][0] else rel)
+            if src.is_file():
+                shutil.copy2(src, SECTIONS[section][1] / rel)
+                return True
+        return False
+
+    def run(self):
+        self.published = {(s, p) for s in SECTIONS for p in self.release[s]}
+        # Clean previous output; content/blog also hosts hand-written drafts that stay.
+        shutil.rmtree(DOCS_OUT, ignore_errors=True)
+        DOCS_OUT.mkdir(parents=True)
+        for section in ("webui", "services"):
+            shutil.rmtree(SECTIONS[section][1], ignore_errors=True)
+        for page in self.release["blog"]:
+            for suffix in ("", ".zh"):
+                path = SECTIONS["blog"][1] / (page + suffix + ".mdx")
+                path.unlink(missing_ok=True)
+        (SECTIONS["blog"][1] / "meta.json").unlink(missing_ok=True)
+        for section, pages in self.release.items():
+            if section in ("version", "twinkle"):
+                continue
+            written = [p for page in pages for p in self.publish_page(section, page)]
+            folders = sorted({posixpath.dirname(page) for page in pages})
+            missing_meta = [f for f in folders if not self.publish_meta(section, f)]
+            self.counts[section] = len(written)
+            print(f"[prepare-content] {section}: {len(written)} files" + (
+                f" (meta.json missing for {', '.join(missing_meta)})" if missing_meta else ""))
+        (WEB_ROOT / "content" / "catalog.json").write_text(json.dumps(self.catalog, ensure_ascii=False))
+        cli = {lang: groups for lang, groups in self.cli_params.items() if groups}
+        (WEB_ROOT / "content" / "cli-params.json").write_text(json.dumps(cli, ensure_ascii=False))
+        total = sum(len(g["items"]) for g in cli.get("zh", []))
+        print(f"[prepare-content] catalog: {len(self.catalog['models'])} models, "
+              f"{len(self.catalog['datasets'])} datasets; cli params (zh): {len(cli.get('zh', []))} groups, {total} items")
+
+    # -- models / datasets page -------------------------------------------------
+
+    AUTO_BLOCK = r"\{\/\* BEGIN AUTO-GENERATED: %s \*\/\}(.*?)\{\/\* END AUTO-GENERATED: %s \*\/\}"
+    CELL_LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
+
+    def transform_catalog(self, text: str) -> str:
+        if self.catalog is None:
+            self.catalog = {"models": self.parse_table("models"), "datasets": self.parse_table("datasets")}
+        for kind, tag in (("models", "ModelCatalog"), ("datasets", "DatasetCatalog")):
+            m = re.search(self.AUTO_BLOCK % (kind, kind), text, re.S)
+            if not m:
+                fail(f"AUTO-GENERATED block missing: {kind}")
+            lines = m.group(1).split("\n")
+            first = next(i for i, l in enumerate(lines) if l.startswith("#### " if kind == "models" else "|"))
+            last = max(i for i, l in enumerate(lines) if l.startswith("|"))
+            lines[first : last + 1] = [f"<{tag} />"]
+            text = text[: m.start(1)] + "\n".join(lines) + text[m.end(1) :]
+        return text
+
+    def parse_table(self, kind: str):
+        src = self.source("zh", self.rel("docs", "get-started/models-and-datasets"))
+        m = re.search(self.AUTO_BLOCK % (kind, kind), src.read_text(), re.S)
+        rows, group = [], "llm"
+        for line in m.group(1).splitlines():
+            if line.startswith("#### ") and re.search(r"多模态|Multimodal", line):
+                group = "multimodal"
+            # Header and separator rows have no identifier in the first cell.
+            parts = line.split("|")
+            if len(parts) < 3 or not re.search(r"[\w.]", parts[1]) or parts[1].strip().endswith(" ID"):
+                continue
+            cells = [c.strip().replace("<br/>", ", ") for c in line.strip()[1:-1].split("|")]
+
+            def linked(cell):
+                link = self.CELL_LINK.search(cell)
+                return (link.group(1), link.group(2)) if link else (cell, None)
+
+            entry_id, entry_url = linked(cells[0])
+            entry = {"id": entry_id, "ms": entry_url}
+            if kind == "models":
+                entry.update(
+                    type=cells[1], template=cells[2],
+                    requires=[] if cells[3] == "-" else re.findall(r"`([^`]+)`", cells[3]),
+                    megatron="2714" in cells[4],
+                    tags=[] if cells[5] == "-" else [t.strip() for t in cells[5].split(",")],
+                    hf=linked(cells[6])[1], group=group,
+                )
+            else:
+                entry.update(subset=cells[1], size=cells[2], tokens=cells[3],
+                             tags=[] if cells[4] == "-" else [t.strip() for t in cells[4].split(",")],
+                             hf=linked(cells[5])[1])
+            rows.append(entry)
+        return rows
+
+    # -- cli page ----------------------------------------------------------------
+
+    ITEM_RE = re.compile(r"^- (🔥)?(`?)([A-Za-z0-9_][A-Za-z0-9_.\[\]/ ,\-`]*)\2[:：]\s+(.*)$")
+    INLINE_RE = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)")
+    DEFAULT_RE = {
+        "zh": re.compile(r"(?:^|(?<=[。；，,;]))\s*默认为([^，。；]+)[。；]"),
+        "en": re.compile(r"(?:^|(?<=[.,;:]))\s*[Dd]efaults?\s+(?:to\s+|is\s+)?([^,.;]+?)[.;]"),
+    }
+
+    def inline_tokens(self, text: str, map_link) -> list:
+        """Markdown inline text -> flat token list (text / code / b / link)."""
+        tokens, pos = [], 0
+        for m in self.INLINE_RE.finditer(text):
+            if m.start() > pos:
+                tokens.append({"t": "text", "v": text[pos : m.start()]})
+            if m.group(1) is not None:
+                tokens.append({"t": "code", "v": m.group(1)})
+            elif m.group(2) is not None:
+                tokens.append({"t": "b", "v": m.group(2).replace("`", "")})
+            else:
+                tokens.append({"t": "link", "v": re.sub(r"[`*]", "", m.group(3)), "href": map_link(m.group(4))})
+            pos = m.end()
+        if pos < len(text):
+            tokens.append({"t": "text", "v": text[pos:]})
+        return tokens
+
+    def parse_items(self, block: list, lang: str, map_link) -> list:
+        items, default_re = [], self.DEFAULT_RE[lang]
+        for line in block:
+            if line.startswith("  - "):
+                items[-1]["notes"].append(self.inline_tokens(line[4:].strip(), map_link))
+                continue
+            m = self.ITEM_RE.match(line)
+            important = bool(m.group(1))
+            name = m.group(3).replace("`", "").strip()
+            desc = m.group(4).strip()
+            v5 = bool(re.match(r"^\[v5\]\s*", desc))
+            desc = re.sub(r"^\[v5\]\s*", "", desc)
+            default, tokens = None, None
+            dm = default_re.search(desc)
+            if dm:
+                default = self.inline_tokens(dm.group(1).strip(), map_link)
+                head = re.sub(r"[，,;；\s]+$", "", desc[: dm.start()])
+                tail = desc[dm.end() :].lstrip()
+                if tail and lang == "en" and head and not head.endswith((".", "!", "?", ":")):
+                    head += "."
+                rest = head + (" " if tail and lang == "en" else "") + tail
+                tokens = self.inline_tokens(rest, map_link) if rest else []
+            else:
+                tokens = self.inline_tokens(desc, map_link)
+            items.append({"name": name, "important": important, "v5": v5,
+                          "default": default, "tokens": tokens, "notes": []})
+        return items
+
+    def transform_cli(self, text: str, lang: str, section: str, page: str) -> str:
+        map_link = lambda target: self.map_link(target, section, page, lang)  # noqa: E731
+        lines = text.split("\n")
+        out, groups, h2, h3 = [], [], "", ""
+        first_heading = last_h2 = None
+        i = 0
+        while i < len(lines):
+            line = lines[i]
+            if line.startswith("## "):
+                h2, h3, last_h2 = line[3:].strip(), "", len(out)
+            elif line.startswith("### "):
+                h3 = line[4:].strip()
+            if self.ITEM_RE.match(line):
+                block = []
+                while i < len(lines):
+                    nxt = lines[i]
+                    if (self.ITEM_RE.match(nxt) and not nxt.startswith("  ")) or nxt.startswith("  - "):
+                        block.append(nxt)
+                    elif not nxt.strip() and i + 1 < len(lines) and (
+                        self.ITEM_RE.match(lines[i + 1]) or lines[i + 1].startswith("  - ")
+                    ):
+                        block.append(nxt)
+                    else:
+                        break
+                    i += 1
+                group = {"id": f"g{len(groups)}", "title": h3 or h2, "subtitle": h2 if h3 else None,
+                         "items": self.parse_items(block, lang, map_link)}
+                groups.append(group)
+                if first_heading is None:
+                    first_heading = last_h2
+                out.append(f'<CliParams group="{group["id"]}" />')
+                continue
+            out.append(line)
+            i += 1
+        if groups:
+            # One provider around every parameter group; the search box sits before the first one.
+            out.insert(first_heading, "<CliReference>\n\n<CliSearch />\n")
+            last = max(i for i, l in enumerate(out) if l.startswith('<CliParams'))
+            out.insert(last + 1, "</CliReference>")
+        self.cli_params[lang].extend(groups)
+        return "\n".join(out)
 
 
 # ---------------------------------------------------------------------------
@@ -474,7 +730,7 @@ def copy_assets(swift: Path):
     diagrams = dest / "v5"
     diagrams.mkdir(parents=True, exist_ok=True)
     # Every svg under docs/v5/assets is a site diagram; pages reference them via
-    # ../../assets/<name> (rewritten to /images/v5/<name> in copy_swift_v5).
+    # ../../assets/<name> (rewritten to /images/v5/<name> in Publisher.publish_page).
     assets = swift / "docs/v5/assets"
     copied = 0
     for src in sorted(assets.glob("*.svg")):
@@ -746,10 +1002,8 @@ def main():
         fail("release version does not match the configured docs version")
     if release["twinkle"]:
         fail("this release publishes authored SWIFT pages, not automatic twinkle reference imports")
-    if DOCS_OUT.exists():
-        shutil.rmtree(DOCS_OUT)
-    DOCS_OUT.mkdir(parents=True)
-    copy_swift_v5(roots["swift"], git_head(roots["swift"]), release["docs"])
+    publisher = Publisher(roots["swift"], git_head(roots["swift"]), release)
+    publisher.run()
     extract_news(roots["swift"])
     site_data(roots["swift"], roots)
     copy_assets(roots["swift"])

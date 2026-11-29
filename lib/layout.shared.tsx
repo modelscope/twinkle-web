@@ -26,7 +26,7 @@ export function baseOptions(locale: string): BaseLayoutProps {
     links: [
       { text: zh ? '文档' : 'Docs', url: `/${locale}/docs/${LATEST_VERSION}/`, active: 'nested-url' },
       { text: zh ? '技术博客' : 'Blog', url: `/${locale}/blog/`, active: 'nested-url' },
-      { text: 'WebUI', url: `/${locale}/webui/`, active: 'nested-url' },
+      { text: 'TrainBench', url: `/${locale}/webui/`, active: 'nested-url' },
       { text: zh ? '服务化' : 'Services', url: `/${locale}/services/`, active: 'nested-url' },
       {
         type: 'icon',

@@ -1,4 +1,4 @@
-import { webuiSource } from '@/lib/source';
+import { sectionPage, webuiSource } from '@/lib/source';
 import { SectionPage, sectionStaticParams, sectionMetadata } from '@/components/section';
 
 type Params = { lang: string; slug?: string[] };

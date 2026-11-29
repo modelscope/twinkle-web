@@ -1,35 +1,70 @@
 {
-  "comment": "Locked content baselines. CI checks these commits out into .sources/. Update explicitly when content changes; never follow a moving branch.",
+  "comment": "Locked content baselines. CI checks these commits out into .sources/. Update explicitly when content changes; never follow a moving branch. Every released page lives in ms-swift docs/v5/source_{zh,en}: release.docs is the docs tree, the other sections are the folders of the same name.",
   "release": {
     "version": "5.0.0.dev",
     "docs": [
-      "index", "get-started/index", "interfaces/index", "training/index",
-      "get-started/quick-start", "get-started/installation", "get-started/docker",
-      "get-started/models-and-datasets", "get-started/migration",
-      "interfaces/cli", "interfaces/custom-dataset", "interfaces/template",
-      "interfaces/plugins", "interfaces/mp-separation", "interfaces/server-client",
-      "training/agentic", "performance"
+      "index",
+      "get-started/index",
+      "interfaces/index",
+      "training/index",
+      "platforms/index",
+      "get-started/quick-start",
+      "get-started/installation",
+      "get-started/docker",
+      "get-started/models-and-datasets",
+      "get-started/migration",
+      "interfaces/cli",
+      "interfaces/custom-dataset",
+      "interfaces/template",
+      "interfaces/plugins",
+      "interfaces/mp-separation",
+      "interfaces/server-client",
+      "training/agentic",
+      "performance",
+      "platforms/amd-support",
+      "platforms/npu-support",
+      "platforms/metax-support",
+      "platforms/musa-support"
     ],
     "twinkle": [],
-    "blog": ["index", "offline-distillation", "online-rl"],
-    "webui": ["index", "quick-start", "features", "benchmarks"],
-    "services": ["index", "tinker", "modelscope"]
+    "blog": [
+      "index",
+      "training-choice",
+      "sft",
+      "offline-distillation",
+      "online-rl",
+      "twinkle-server",
+      "async-rl"
+    ],
+    "webui": [
+      "index",
+      "quick-start",
+      "features",
+      "benchmarks",
+      "autoresearch",
+      "orchestration"
+    ],
+    "services": [
+      "index",
+      "tinker",
+      "modelscope"
+    ]
   },
   "sources": {
     "swift": {
       "repo": "https://github.com/modelscope/ms-swift.git",
-      "branch": "wip/two-review-fixes-20261123",
-      "commit": "82fef48b253369db9db2387a8391cacdf817278f"
+      "branch": "dev-swift-v5",
+      "commit": "72c9de807278d6b03061934a01d245ff822e80aa"
     },
     "twinkle": {
       "repo": "https://github.com/modelscope/twinkle.git",
-      "branch": "wip/two-review-fixes-20261123",
-      "commit": "9dae74cd87fb86b5a87251fa1e3f88dde48d1532"
+      "branch": "dev-swift-v5",
+      "commit": "bf3ca66b42bb5cfa0b05a3f669eeaf6754889ca3"
     },
     "regression": {
       "repo": "https://github.com/tastelikefeet/swift5-regression-exps.git",
       "branch": "main",
-      "commit": "b0767071580b01eeeb682567e80dff3d7ebde84a"
+      "commit": "2a5b889a1cc34b8f2c1d0d808c6e184bf1c8127f"
     }
   }
 }

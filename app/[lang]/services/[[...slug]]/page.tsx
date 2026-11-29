@@ -1,4 +1,4 @@
-import { servicesSource } from '@/lib/source';
+import { sectionPage, servicesSource } from '@/lib/source';
 import { SectionPage, sectionStaticParams, sectionMetadata } from '@/components/section';
 
 type Params = { lang: string; slug?: string[] };

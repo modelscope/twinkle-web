@@ -44,3 +44,14 @@ export const servicesSource = loader({
 
 /** All searchable sources (docs of every version + other sections). */
 export const allSources = [...docVersions.map((v) => v.source), blogSource, webuiSource, servicesSource];
+
+// Pages are authored in zh first; en translations follow at release time. Until
+// then an en reader gets the zh page (and the zh page tree) instead of a 404.
+export function sectionPage(source: typeof blogSource, slug: string[] | undefined, lang: string) {
+  return source.getPage(slug, lang) ?? source.getPage(slug, 'zh');
+}
+
+export function sectionTree(source: typeof blogSource, lang: string) {
+  const tree = source.getPageTree(lang);
+  return tree.children.length ? tree : source.getPageTree('zh');
+}
