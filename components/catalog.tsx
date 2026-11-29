@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { ExternalLink, Search, X } from 'lucide-react';
 import catalog from '@/content/catalog.json';
@@ -11,6 +11,42 @@ type Model = {
 };
 type Dataset = { id: string; ms: string | null; subset: string; size: string; tokens: string; tags: string[]; hf: string | null };
 type Entry = Model | Dataset;
+
+// Hub for model / dataset links: ModelScope by default, switchable to Hugging Face
+// and remembered across pages.
+type Hub = 'ms' | 'hf';
+const HUB_KEY = 'swift-hub';
+const hubListeners = new Set<() => void>();
+const readHub = (): Hub => (typeof window !== 'undefined' && localStorage.getItem(HUB_KEY) === 'hf' ? 'hf' : 'ms');
+const subscribeHub = (listener: () => void) => { hubListeners.add(listener); return () => { hubListeners.delete(listener); }; };
+function setHub(hub: Hub) {
+  localStorage.setItem(HUB_KEY, hub);
+  hubListeners.forEach((l) => l());
+}
+function HubToggle() {
+  const hub = useSyncExternalStore(subscribeHub, readHub, () => 'ms' as Hub);
+  return (
+    <div className="swift-catalog-hub" role="radiogroup" aria-label="Hub">
+      {([['ms', 'ModelScope'], ['hf', 'Hugging Face']] as const).map(([key, label]) => (
+        <button key={key} type="button" role="radio" aria-checked={hub === key} data-active={hub === key} onClick={() => setHub(key)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+// The entry title links to the selected hub; the icon links to the other one.
+function CatalogHead({ hub, ms, hf, id }: { hub: Hub; ms: string | null; hf: string | null; id: string }) {
+  const primary = hub === 'hf' ? hf ?? ms : ms ?? hf;
+  const secondary = hub === 'hf' ? ms : hf;
+  const label = hub === 'hf' ? 'ModelScope' : 'Hugging Face';
+  return (
+    <div className="swift-catalog-head">
+      {primary ? <a href={primary} target="_blank" rel="noreferrer">{id}</a> : <span>{id}</span>}
+      <span className="swift-catalog-links">
+        {secondary && <a href={secondary} target="_blank" rel="noreferrer" aria-label={label} title={label}><ExternalLink size={13} /></a>}
+      </span>
+    </div>
+  );
+}
 
 const PAGE_SIZE = 60;
 const MAX_TAG_CHIPS = 16;
@@ -114,11 +150,13 @@ export function ModelCatalog() {
   const megatron = scoped.filter((m) => m.megatron).length;
   const reset = () => { setLimit(PAGE_SIZE); };
   const visible = filtered.slice(0, limit);
+  const hub = useSyncExternalStore(subscribeHub, readHub, () => 'ms' as Hub);
 
   return (
     <div className="swift-catalog">
       <div className="swift-catalog-bar">
         <SearchBox value={query} onChange={(v) => { setQuery(v); reset(); }} placeholder={t.searchModel} />
+        <HubToggle />
         <div className="swift-catalog-seg" role="tablist">
           {([['all', t.all, models.length], ['llm', t.llm, models.filter((m) => m.group === 'llm').length], ['multimodal', t.multimodal, models.filter((m) => m.group === 'multimodal').length]] as const).map(([key, label, n]) => (
             <button key={key} type="button" role="tab" aria-selected={group === key} data-active={group === key}
@@ -139,12 +177,7 @@ export function ModelCatalog() {
         <div className="swift-catalog-grid">
           {visible.map((m) => (
             <article key={m.id} className="swift-catalog-card">
-              <div className="swift-catalog-head">
-                {m.ms ? <a href={m.ms} target="_blank" rel="noreferrer">{m.id}</a> : <span>{m.id}</span>}
-                <span className="swift-catalog-links">
-                  {m.hf && <a href={m.hf} target="_blank" rel="noreferrer" aria-label="Hugging Face"><ExternalLink size={13} /></a>}
-                </span>
-              </div>
+              <CatalogHead hub={hub} ms={m.ms} hf={m.hf} id={m.id} />
               <div className="swift-catalog-chips">
                 <span className="swift-catalog-type">{m.type}</span>
                 <span className="swift-catalog-template">{m.template}</span>
@@ -178,11 +211,13 @@ export function DatasetCatalog() {
   );
   const reset = () => setLimit(PAGE_SIZE);
   const visible = filtered.slice(0, limit);
+  const hub = useSyncExternalStore(subscribeHub, readHub, () => 'ms' as Hub);
 
   return (
     <div className="swift-catalog">
       <div className="swift-catalog-bar">
         <SearchBox value={query} onChange={(v) => { setQuery(v); reset(); }} placeholder={t.searchDataset} />
+        <HubToggle />
       </div>
       <Tags counts={tagCounts} selected={tags} onToggle={(tag) => { setTags((s) => s.includes(tag) ? s.filter((x) => x !== tag) : [...s, tag]); reset(); }} />
       <div className="swift-catalog-summary">
@@ -192,12 +227,7 @@ export function DatasetCatalog() {
         <div className="swift-catalog-grid">
           {visible.map((d) => (
             <article key={`${d.id}/${d.subset}`} className="swift-catalog-card">
-              <div className="swift-catalog-head">
-                {d.ms ? <a href={d.ms} target="_blank" rel="noreferrer">{d.id}</a> : <span>{d.id}</span>}
-                <span className="swift-catalog-links">
-                  {d.hf && <a href={d.hf} target="_blank" rel="noreferrer" aria-label="Hugging Face"><ExternalLink size={13} /></a>}
-                </span>
-              </div>
+              <CatalogHead hub={hub} ms={d.ms} hf={d.hf} id={d.id} />
               <div className="swift-catalog-chips">
                 <span className="swift-catalog-type">{d.subset}</span>
                 <span className="swift-catalog-template">{d.size} {t.size}</span>

@@ -211,6 +211,7 @@ class Publisher:
         self.release = release
         self.catalog = None
         self.cli_params = {"zh": [], "en": []}
+        self.perf_page = None
         self.counts = {}
 
     def source(self, lang: str, rel: str) -> Path:
@@ -275,6 +276,8 @@ class Publisher:
                 text = self.transform_catalog(text)
             if (section, page) == ("docs", "interfaces/cli"):
                 text = self.transform_cli(text, lang, section, page)
+            if (section, page) == ("docs", "performance"):
+                text = self.transform_perf_page(text, lang)
             if "editUrl:" not in text:
                 url = f"https://github.com/modelscope/ms-swift/blob/{self.commit}/{src.relative_to(self.swift)}"
                 text = re.sub(r"^---\n", f"---\neditUrl: {url}\n", text, count=1)
@@ -318,6 +321,10 @@ class Publisher:
         (WEB_ROOT / "content" / "catalog.json").write_text(json.dumps(self.catalog, ensure_ascii=False))
         cli = {lang: groups for lang, groups in self.cli_params.items() if groups}
         (WEB_ROOT / "content" / "cli-params.json").write_text(json.dumps(cli, ensure_ascii=False))
+        if self.perf_page:
+            (WEB_ROOT / "content" / "perf-page.json").write_text(json.dumps(self.perf_page, ensure_ascii=False))
+            print(f"[prepare-content] perf page charts: {len(self.perf_page['speed'])} speed rows, "
+                  f"{len(self.perf_page['deviation'])} deviation pairs, reward {'yes' if self.perf_page['reward'] else 'no'}")
         total = sum(len(g["items"]) for g in cli.get("zh", []))
         print(f"[prepare-content] catalog: {len(self.catalog['models'])} models, "
               f"{len(self.catalog['datasets'])} datasets; cli params (zh): {len(cli.get('zh', []))} groups, {total} items")
@@ -374,6 +381,52 @@ class Publisher:
                              hf=linked(cells[5])[1])
             rows.append(entry)
         return rows
+
+    # -- performance page --------------------------------------------------------
+
+    def transform_perf_page(self, text: str, lang: str):
+        """Turn the speed, deviation and 122B reward tables into chart data next to them."""
+        lines = text.split("\n")
+        speed, deviation, reward = [], [], None
+
+        def cells(line):
+            return [c.strip().replace("**", "") for c in line.strip()[1:-1].split("|")]
+
+        def number(value):
+            m = re.match(r"\s*(?:约\s*)?([0-9]+(?:\.[0-9]+)?)", value)
+            return float(m.group(1)) if m else None
+
+        def table_after(pred):
+            for i, line in enumerate(lines):
+                if line.startswith("|") and pred(line):
+                    j = i
+                    while j < len(lines) and lines[j].startswith("|"):
+                        j += 1
+                    return i, j
+            return None
+
+        def insert(end, tag):
+            lines[end:end] = ["", f"<{tag} />"]
+
+        block = table_after(lambda l: l.startswith("| 任务 | v4 |"))
+        if block:
+            rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
+            speed = [{"task": r[0], "v4": number(r[1]), "ray": number(r[2]), "remote": number(r[3])} for r in rows]
+            insert(block[1], "SpeedChart")
+        block = table_after(lambda l: l.startswith("| 模型 | 对比 |"))
+        if block:
+            rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
+            deviation = [{"model": r[0], "pair": r[1], "median": number(r[2]), "max": number(r[3]), "endpoint": number(r[4])} for r in rows]
+            insert(block[1], "DeviationChart")
+        block = table_after(lambda l: l.startswith("| steps |"))
+        if block:
+            labels = cells(lines[block[0]])[1:]
+            values = cells(lines[block[0] + 2])[1:]
+            reward = [{"label": a, "value": float(b)} for a, b in zip(labels, values)]
+            insert(block[1], "RewardTrajectory")
+        if speed:
+            self.perf_page = {"speed": speed, "deviation": deviation, "reward": reward}
+        return "\n".join(lines)
 
     # -- cli page ----------------------------------------------------------------
 

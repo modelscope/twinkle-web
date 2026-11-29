@@ -84,29 +84,29 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const n = zh ? news.zh : news.en;
   const docs = `/${lang}/docs/${LATEST_VERSION}/`;
   const features = [
-    { kind: 'models', icon: Boxes, label: 'MODEL ECOSYSTEM', title: zh ? '新模型，第一时间。' : 'New models. Day one.',
-      body: zh ? `${siteData.modelLoaderCount} 个注册模型 loader，覆盖语言、多模态、embedding 与 reranker。`
-        : `${siteData.modelLoaderCount} registered model loaders. Language, multimodal, embedding and reranker, together.`,
+    { kind: 'models', icon: Boxes, label: 'MODEL ECOSYSTEM', title: zh ? 'Day0 支持新模型' : 'Day-0 support for new models',
+      body: zh ? `${siteData.modelLoaderCount} 个注册模型 loader，覆盖语言，多模态，embedding 与 reranker 模型。`
+        : `${siteData.modelLoaderCount} registered model loaders for language, multimodal, embedding and reranker models.`,
       href: `${docs}get-started/models-and-datasets/`, tags: ['Qwen', 'DeepSeek', 'GLM', 'Gemma', 'Llama'] },
-    { kind: 'methods', icon: Layers, label: 'TRAINING & ALIGNMENT', title: zh ? '从预训练，到对齐。' : 'Pre-train. Fine-tune. Align.',
-      body: zh ? '预训练、SFT、偏好对齐、在线 RL 与蒸馏，统一训练体系；覆盖 Agentic 与多种任务头。'
-        : 'Pre-training, SFT, preference alignment, online RL and distillation in one stack. Agentic workflows included.',
+    { kind: 'methods', icon: Layers, label: 'TRAINING & ALIGNMENT', title: zh ? '完善的训练方式' : 'Training methods',
+      body: zh ? '预训练，SFT，偏好对齐，在线 RL 与蒸馏使用同一套命令与配置；支持 Agentic 训练与多种任务头。'
+        : 'Pre-training, SFT, preference alignment, online RL and distillation share one CLI and config; Agentic training and multiple task heads included.',
       href: `${docs}get-started/quick-start/`, tags: ['PT', 'SFT', 'DPO', 'GRPO', 'GKD', 'Agentic'] },
-    { kind: 'hardware', icon: Cpu, label: 'HARDWARE FLEXIBILITY', title: zh ? '让硬件，为你所用。' : 'Your hardware. Your choice.',
-      body: zh ? '支持 NVIDIA GPU 与昇腾 NPU，结合多种训练后端与并行方式，适配你的计算环境。'
-        : 'NVIDIA GPUs and Ascend NPUs. Multiple training backends and parallelism options for your compute environment.',
+    { kind: 'hardware', icon: Cpu, label: 'HARDWARE FLEXIBILITY', title: zh ? '多硬件环境支持' : 'Multiple hardware backends',
+      body: zh ? '支持 NVIDIA GPU，昇腾 NPU 以及更多硬件平台，提供 Transformers 与 Megatron 两种训练后端和多种并行方式。'
+        : 'NVIDIA GPUs, Ascend NPUs and more hardware platforms, with Transformers and Megatron backends and several parallelism options.',
       href: `${docs}get-started/installation/`, tags: ['CUDA', 'Ascend NPU', 'HF', 'Megatron'] },
-    { kind: 'custom', icon: Terminal, label: 'OWN YOUR TRAINING LOOP', title: zh ? '每一步，都由你掌控。' : 'Every step. In your hands.',
-      body: zh ? '命令行开箱即用，Config 与代码 API 灵活组合。自定义 loss、reward、数据与模板，不必重写训练栈。'
-        : 'Start with the CLI. Compose with Config and code APIs. Customize loss, reward, data and templates without rebuilding the stack.',
+    { kind: 'custom', icon: Terminal, label: 'OWN YOUR TRAINING LOOP', title: zh ? '灵活定制的训练过程' : 'Customizable training',
+      body: zh ? '命令行开箱即用，Config 与代码 API 可以组合使用；loss，reward，数据与模板均支持自定义，无需重写训练栈。'
+        : 'The CLI works out of the box and composes with Config and code APIs; loss, reward, data and templates are customizable without rewriting the training stack.',
       href: `${docs}interfaces/mp-separation/`, tags: ['CLI', 'Config', 'Code API', 'Plugins'] },
-    { kind: 'remote', icon: Network, label: 'LOCAL CODE · REMOTE COMPUTE', title: zh ? '代码在手边。算力无边界。' : 'Local code. Remote compute.',
-      body: zh ? '用 --mode remote 连接 twinkle-server，将训练放到远端。驱动逻辑留在本地，算力按任务部署。'
-        : 'Connect to twinkle-server with --mode remote. Keep your driver local and place training where the compute lives.',
+    { kind: 'remote', icon: Network, label: 'LOCAL CODE · REMOTE COMPUTE', title: zh ? '同命令远程训练' : 'Remote training with the same command',
+      body: zh ? '通过 --mode remote 连接 twinkle-server，驱动逻辑留在本地，训练计算在远端集群执行，命令行与配置不变。'
+        : 'Connect to twinkle-server with --mode remote; the driver stays local while training runs on the remote cluster, with the same CLI and config.',
       href: `${docs}interfaces/mp-separation/`, tags: ['Ray', 'Remote', 'twinkle-server'] },
-    { kind: 'tools', icon: Wrench, label: 'THE COMPLETE TOOLCHAIN', title: zh ? '不止训练，贯穿全程。' : 'Beyond training. End to end.',
-      body: zh ? 'EvalScope 评测、量化、推理与部署，配合可组合的 twinkle 组件，让模型从实验走向应用。'
-        : 'Evaluation with EvalScope, quantization, inference and deployment. Composable twinkle components, from experiments to applications.',
+    { kind: 'tools', icon: Wrench, label: 'THE COMPLETE TOOLCHAIN', title: zh ? '全功能工具箱' : 'Complete toolchain',
+      body: zh ? 'EvalScope 评测，量化，推理与部署命令，配合可组合的 twinkle 组件，覆盖从实验到应用的完整流程。'
+        : 'Evaluation with EvalScope, quantization, inference and deployment commands, with composable twinkle components covering the full workflow.',
       href: `/${lang}/services/`, tags: ['EvalScope', 'vLLM', 'SGLang', 'Quantization'] },
   ];
 
@@ -119,18 +119,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="swift-hero-content swift-container">
           <div className="swift-hero-badge"><span className="swift-live-dot" /> SWIFT 5 <span className="swift-badge-separator">/</span> BUILT ON TWINKLE</div>
           <h1 id="hero-heading" className="swift-hero-title">
-            {zh ? '写单机代码。' : 'Your code.'}<br />
-            <span className="swift-hero-gradient">{zh ? '训任意规模。' : 'Any scale.'}</span>
+            {zh ? 'SWIFT 训练体系' : 'The SWIFT training stack'}
           </h1>
           <p className="swift-hero-description">
-            {zh ? '大模型训练的一站式开源框架。' : 'The open-source stack for large-model training.'}<br />
-            {zh ? '从微调、对齐到部署，让想法跨越算力的边界。' : 'Fine-tune, align and deploy. Take your ideas beyond the limits of a single machine.'}
+            {zh ? 'Day0 支持新模型的一站式大模型训练框架，全量训练工具开箱即用。' : 'An all-in-one large-model training framework with day-0 support for new models and a complete training toolchain out of the box.'}
           </p>
           <div className="swift-hero-actions">
             <Link href={`${docs}get-started/quick-start/`} className="swift-button swift-button-primary">
-              {zh ? '开始训练' : 'Start building'}<ArrowRight size={17} />
+              {zh ? '快速开始' : 'Quick start'}<ArrowRight size={17} />
             </Link>
-            <Link href={`/${lang}/webui/`} className="swift-button swift-button-glass"><Monitor size={17} />{zh ? '探索 WebUI' : 'Explore WebUI'}</Link>
+            <Link href={`/${lang}/webui/`} className="swift-button swift-button-glass"><Monitor size={17} />{zh ? 'TrainBench' : 'TrainBench'}</Link>
             <a href={site.repos.swift} className="swift-hero-github" target="_blank" rel="noreferrer"><Github size={17} /> GitHub <ArrowRight size={14} /></a>
           </div>
           <InstallPanel zh={zh} />
@@ -139,7 +137,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       </section>
 
       <section className="swift-ecosystem swift-container" aria-label={zh ? '支持的模型生态' : 'Model ecosystem'}>
-        <p>{zh ? '面向你正在使用的模型' : 'BUILT FOR THE MODELS YOU WORK WITH'}</p>
+        <p>{zh ? 'DAY0 支持的模型（部分）' : 'A SAMPLE OF DAY-0 SUPPORTED MODELS'}</p>
         <div className="swift-model-wordmarks">
           <span>Qwen<Sparkles size={17} className="swift-wordmark-star" aria-hidden="true" /></span><span>DeepSeek</span><span>GLM</span><span>Gemma</span><span>Llama</span><span>InternLM</span>
         </div>
@@ -152,10 +150,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
       <section className="swift-capabilities swift-container" aria-labelledby="features-heading">
         <Reveal className="swift-section-heading">
-          <span className="swift-eyebrow"><Sparkles size={14} /> ONE STACK. EVERY POSSIBILITY.</span>
-          <h2 id="features-heading">{zh ? '完整的能力。自由的组合。' : 'All the power. None of the limits.'}</h2>
-          <p>{zh ? '以 SWIFT 编排训练，用 Twinkle 组合能力。让工具适应你的工作，而不是反过来。'
-            : 'Orchestrated by SWIFT. Composed with Twinkle. A toolkit that works the way you do.'}</p>
+          <span className="swift-eyebrow"><Sparkles size={14} /> SWIFT × TWINKLE</span>
+          <h2 id="features-heading">{zh ? '能力概览' : 'Capabilities'}</h2>
+          <p>{zh ? 'SWIFT 负责模型与数据适配，配置与算法 recipe；twinkle 提供训练循环，采样，Ray 执行与 twinkle-server 组件。'
+            : 'SWIFT handles model and data adaptation, config and training recipes; twinkle provides the training loop, sampling, Ray execution and twinkle-server components.'}</p>
         </Reveal>
         <div className="swift-feature-grid">
           {features.map((feature, i) => (
@@ -164,7 +162,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <FeatureVisual kind={feature.kind} />
               <h3>{feature.title}</h3><p className="swift-feature-description">{feature.body}</p>
               <div className="swift-feature-tags">{feature.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-              <Link href={feature.href} className="swift-feature-link">{zh ? '深入了解' : 'Explore'}<ArrowRight size={16} /><span className="sr-only"> — {feature.title}</span></Link>
+              <Link href={feature.href} className="swift-feature-link">{zh ? '查看文档' : 'Documentation'}<ArrowRight size={16} /><span className="sr-only"> — {feature.title}</span></Link>
             </Reveal>
           ))}
         </div>
@@ -173,15 +171,15 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="swift-workbench swift-container" aria-labelledby="workbench-heading">
         <Reveal className="swift-workbench-card">
           <div className="swift-workbench-copy">
-            <span className="swift-eyebrow"><Monitor size={15} /> THE VISUAL WORKBENCH</span>
-            <h2 id="workbench-heading">{zh ? '让训练，看得见。' : 'A new view of your workflow.'}</h2>
-            <p>{zh ? '在 WebUI 中管理训练，通过拖拽画布编排工作流，用 AutoResearch 探索实验。代码与可视化，各取所长。'
-              : 'Manage training, compose workflows on a drag-and-drop canvas, and explore experiments with AutoResearch. Code and visual tools, working together.'}</p>
+            <span className="swift-eyebrow"><Monitor size={15} /> TRAINBENCH</span>
+            <h2 id="workbench-heading">{zh ? 'TrainBench 可视化工作台' : 'TrainBench visual workbench'}</h2>
+            <p>{zh ? 'TrainBench 以网页界面管理训练任务，支持拖拽画布编排工作流，并通过 AutoResearch 自动开展实验。'
+              : 'TrainBench manages training jobs from a web UI, composes workflows on a drag-and-drop canvas and runs experiments automatically with AutoResearch.'}</p>
             <div className="swift-workbench-tags"><span>Training</span><span>Workflow</span><span>AutoResearch</span></div>
-            <Link href={`/${lang}/webui/quick-start/`} className="swift-button swift-button-primary">{zh ? '打开使用指南' : 'Meet the workbench'}<ArrowRight size={16} /></Link>
+            <Link href={`/${lang}/webui/quick-start/`} className="swift-button swift-button-primary">{zh ? 'TrainBench 文档' : 'TrainBench docs'}<ArrowRight size={16} /></Link>
           </div>
           <div className="swift-workbench-preview">
-            <div className="swift-window-bar"><span className="swift-terminal-dots" aria-hidden="true"><i /><i /><i /></span><span>SWIFT WebUI</span><span className="swift-window-tag">WORKBENCH</span></div>
+            <div className="swift-window-bar"><span className="swift-terminal-dots" aria-hidden="true"><i /><i /><i /></span><span>TrainBench</span><span className="swift-window-tag">WORKBENCH</span></div>
             {/* 真实界面素材，无虚构的训练状态或指标。 */}
             <img src={asset(zh ? '/images/web-ui.jpg' : '/images/web-ui-en.jpg')} alt={zh ? 'SWIFT WebUI 界面' : 'SWIFT WebUI interface'} width={1523} height={991} loading="lazy" />
           </div>
@@ -191,21 +189,21 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <section className="swift-performance swift-container">
         <Reveal className="swift-performance-card">
           <span className="swift-performance-icon"><GitBranch size={22} /></span>
-          <div><span className="swift-eyebrow">MEASURED, NOT ASSUMED.</span>
-            <h2>{zh ? '每个结果，都有据可查。' : 'Results you can trace.'}</h2>
+          <div><span className="swift-eyebrow">PERFORMANCE & REGRESSION</span>
+            <h2>{zh ? '性能测试与训练回归' : 'Performance and regression'}</h2>
             <p>{perf.status === 'ready'
-              ? (zh ? 'v4 / v5-ray / v5-remote 实测对比，数据可追溯至运行日志。' : 'Measured v4 / v5-ray / v5-remote comparisons, traceable to run logs.')
+              ? (zh ? '与 v4 的速度对比，SFT loss 与 GRPO reward 回归曲线，以及大规模 GRPO 训练记录，数据可追溯至运行日志。' : 'Speed compared with v4, SFT loss and GRPO reward regression curves, and large-scale GRPO run records, traceable to run logs.')
               : (zh ? '性能基准结果待发布。只展示经过验证的数据，不提前给出性能数字。' : 'Benchmark results are pending. Verified measurements only. No premature performance claims.')}</p>
           </div>
-          <Link href={`/${lang}/performance/`} className="swift-button swift-button-outline">{zh ? '基准测试' : 'Benchmarks'}<ArrowRight size={16} /></Link>
+          <Link href={`${docs}performance/`} className="swift-button swift-button-outline">{zh ? '查看结果' : 'Results'}<ArrowRight size={16} /></Link>
         </Reveal>
       </section>
 
       <section className="swift-community swift-container">
         <Reveal className="swift-section-heading">
-          <span className="swift-eyebrow">OPEN SOURCE. BUILT TOGETHER.</span>
-          <h2>{zh ? '下一次突破，一起创造。' : 'Build the next breakthrough.'}</h2>
-          <p>{zh ? '与研究者、开发者一起交流，让新的训练方法从想法变成现实。' : 'Join researchers and developers turning new training ideas into reality.'}</p>
+          <span className="swift-eyebrow">COMMUNITY & CITATION</span>
+          <h2>{zh ? '社区与引用' : 'Community and citation'}</h2>
+          <p>{zh ? '通过 GitHub，Discord 与微信群交流问题与训练方法；在研究中使用 SWIFT 时请引用下方论文。' : 'Discuss issues and training methods on GitHub, Discord and WeChat; cite the paper below when using SWIFT in research.'}</p>
           <div className="swift-community-links">
             <a href={site.repos.swift} target="_blank" rel="noreferrer"><Github size={17} />SWIFT<ArrowRight size={14} /></a>
             <a href={site.repos.twinkle} target="_blank" rel="noreferrer"><Boxes size={17} />Twinkle<ArrowRight size={14} /></a>
@@ -214,7 +212,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           </div>
         </Reveal>
         <Reveal className="swift-citation">
-          <div><BookOpen size={18} /><span>{zh ? '在研究中使用 SWIFT？' : 'Using SWIFT in your research?'}</span><CopyButton text={citation} label={zh ? '复制 BibTeX' : 'Copy BibTeX'} /></div>
+          <div><BookOpen size={18} /><span>{zh ? '引用 SWIFT' : 'Cite SWIFT'}</span><CopyButton text={citation} label={zh ? '复制 BibTeX' : 'Copy BibTeX'} /></div>
           <details><summary>{zh ? '查看引用信息' : 'View citation'}</summary><pre><code>{citation}</code></pre></details>
         </Reveal>
       </section>

@@ -8,6 +8,7 @@ import { Card, Cards } from 'fumadocs-ui/components/card';
 import { PerfReport, type PerfData } from './perf-report';
 import { DatasetCatalog, ModelCatalog } from './catalog';
 import { CliParams, CliReference, CliSearch } from './cli-reference';
+import { DeviationChart, RewardTrajectory, SpeedChart } from './perf-charts';
 import perf from '@/content/perf.json';
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -46,6 +47,9 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     CliReference,
     CliSearch,
     CliParams,
+    SpeedChart,
+    DeviationChart,
+    RewardTrajectory,
     ...components,
   };
   const Link = merged.a as ComponentType<AnchorHTMLAttributes<HTMLAnchorElement>> | undefined;

@@ -388,13 +388,19 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-reading-page .prose :is(pre,figure) { min-width: 0; max-width: 100%; border-radius: 10px; }
 .swift-reading-page .prose pre { font-size: 12px; line-height: 1.85; overflow-x: auto; }
 .swift-reading-page .prose :not(pre) > code { font-size: .86em; background: var(--home-tint); color: var(--home-accent); border-color: var(--home-border); border-radius: 4px; }
-.swift-reading-page table { width: 100%; font-size: 12px; line-height: 1.8; }
+.swift-reading-page table { width: auto; min-width: 40%; max-width: 100%; font-size: 12px; line-height: 1.8; }
+.swift-reading-page :is(td,th):first-child { min-width: 96px; }
 .swift-reading-page th { background: var(--home-tint); color: var(--home-ink); }
 .swift-reading-page :is(td,th) { padding: 10px 14px; border-color: var(--home-border); }
 .swift-reading-page img { border-radius: 10px; }
 .swift-reading-layout [data-toc] { font-size: 11px; }
 
 /* 参考页组件：模型/数据集目录与命令行参数，只用阅读区的 --home-* 变量。 */
+.swift-perf-chart { margin: 14px 0 26px; padding: 14px 16px; color: var(--home-ink); }
+.swift-perf-chart figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin-bottom: 8px; }
+.swift-perf-chart figcaption b { font-weight: 600; }
+.swift-perf-chart figcaption span { color: var(--home-muted); font-size: 11px; }
+.swift-perf-chart svg text { fill: var(--home-muted); font-family: Inter, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; }
 .swift-catalog { margin: 18px 0 26px; }
 .swift-catalog-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .swift-catalog-search { display: flex; align-items: center; gap: 9px; flex: 1 1 260px; min-width: 0; border: 1px solid var(--home-border); border-radius: 9px; background: var(--home-surface); padding: 0 12px; height: 38px; color: var(--home-muted); transition: border-color .2s, box-shadow .2s; }
@@ -403,6 +409,9 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-catalog-search input::placeholder { color: var(--home-muted); }
 .swift-catalog-clear { display: inline-flex; padding: 3px; border-radius: 5px; color: var(--home-muted); }
 .swift-catalog-clear:hover { color: var(--home-ink); background: var(--home-tint); }
+.swift-catalog-hub { margin-left: auto; display: inline-flex; border: 1px solid var(--home-border); border-radius: 7px; overflow: hidden; font-size: 11px; }
+.swift-catalog-hub button { padding: 5px 10px; color: var(--home-muted); background: var(--home-surface); transition: background .2s, color .2s; }
+.swift-catalog-hub button[data-active=true] { background: var(--home-tint); color: var(--home-accent); font-weight: 600; }
 .swift-catalog-seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--home-tint); gap: 2px; }
 .swift-catalog-seg button { display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; padding: 6px 11px; font-size: 12px; color: var(--home-muted); white-space: nowrap; transition: background .2s, color .2s; }
 .swift-catalog-seg button span { font-size: 10px; opacity: .7; }

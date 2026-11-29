@@ -14,6 +14,7 @@ content/services/
 content/blog/
 content/catalog.json
 content/cli-params.json
+content/perf-page.json
 content/news.json
 content/site-data.json
 content/perf.json
