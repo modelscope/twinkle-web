@@ -1046,9 +1046,24 @@ class PerfSnapshot:
         }
 
 
+# The experiment repository is private: the public site publishes the numbers, never
+# the file links or commit hashes that point back into it.
+PRIVATE_KEYS = {"source", "source_log", "verdict_source", "endpoint_source", "commit", "baseline_commits", "sources"}
+
+
+def strip_private(value):
+    if isinstance(value, dict):
+        return {k: strip_private(v) for k, v in value.items() if k not in PRIVATE_KEYS}
+    if isinstance(value, list):
+        return [strip_private(v) for v in value]
+    return value
+
+
 def prepare_perf(regression: Path):
-    out = PerfSnapshot(regression).build()
-    (WEB_ROOT / "content/perf.json").write_text(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))
+    out = strip_private(PerfSnapshot(regression).build())
+    text = json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False)
+    assert "swift5-regression-exps" not in text, "private experiment paths leaked into perf.json"
+    (WEB_ROOT / "content/perf.json").write_text(text)
     print(f"[prepare-content] perf: {out['status']}")
 
 

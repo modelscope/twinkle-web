@@ -7,6 +7,7 @@ import { getMDXComponents } from '@/components/mdx';
 import { versionById, docVersions } from '@/lib/source';
 import { editOptionsFromUrl } from '@/lib/edit-url';
 import { i18n } from '@/lib/i18n';
+import { plainToc } from '@/lib/toc';
 
 type Params = { lang: string; version: string; slug?: string[] };
 
@@ -23,7 +24,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 
   return (
     <DocsPage className="swift-reading-page"
-      toc={page.data.toc}
+      toc={plainToc(page.data.toc)}
       full={page.data.full}
       editOnGithub={editOptionsFromUrl(editUrl)}
       footer={{ items: neighbours }}

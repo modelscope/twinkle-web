@@ -79,6 +79,10 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-header-icon { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; padding: 8px; border-radius: 9px; color: var(--color-fd-muted-foreground); transition: background .2s, color .2s; }
 .swift-header-icon:hover { background: var(--color-fd-accent); color: var(--color-fd-foreground); }
 .swift-header-icon svg { width: 18px; height: 18px; }
+/* 悬浮提示：两个 GitHub 入口共用同一图标，靠提示区分 SWIFT 与 twinkle。 */
+.swift-tip { position: relative; display: inline-flex; }
+.swift-tip::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%) translateY(-4px); padding: 6px 10px; border-radius: 8px; background: var(--color-fd-popover); color: var(--color-fd-popover-foreground); border: 1px solid var(--color-fd-border); box-shadow: 0 8px 24px #1b19301f; font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 60; }
+.swift-tip:hover::after, .swift-tip:focus-within::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 .swift-header-theme { border: 0; background: var(--color-fd-muted); flex-shrink: 0; }
 .swift-header-divider { width: 1px; height: 18px; background: var(--color-fd-border); margin-inline: 5px; }
 .swift-menu-toggle { display: none; }
@@ -86,60 +90,60 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-mobile-menu .swift-nav-link { padding: 12px; border-radius: 8px; background: var(--color-fd-muted); }
 
 /* 首页展示令牌，避免更改文档区的可读性。 */
-.swift-home { --home-background: #f9f9fc; --home-surface: #fff; --home-ink: #1b1930; --home-muted: #727085; --home-border: #e5e4ee; --home-accent: #6655cf; --home-tint: #f0edfc; background: var(--home-background); color: var(--home-ink); }
-.dark .swift-home { --home-background: #0f101b; --home-surface: #171824; --home-ink: #efeff8; --home-muted: #a2a1b6; --home-border: #2b2b40; --home-accent: #b3a6ff; --home-tint: #26233e; }
-.swift-hero { position: relative; isolation: isolate; overflow: hidden; background: #0d1020; color: #f6f6ff; border-bottom: 1px solid #292941; }
+.swift-home { --inv-bg: #f3f2fb; --inv-bg-strong: #eeecf8; --inv-border: #e2dff0; --inv-ink: #1b1930; --inv-ink-2: #4a4763; --inv-ink-3: #1b1930; --inv-muted: #727085; --inv-soft: #5a5680; --inv-dot: #b4b0c9; --inv-aurora: .26; --inv-grid: #3a36701a; --inv-panel: linear-gradient(135deg, #ffffffcc, #f6f4ffeb); --inv-panel-border: #d9d5ea; --inv-panel-line: #e6e2f3; --inv-tab: #6c6886; --inv-tab-hover: #1b1930; --inv-tab-bg: #7a66d41a; --inv-tab-on: #4d3fb8; --inv-code: #1f1d33; --inv-note: #727085; --inv-glass-border: #8e8da95a; --inv-glass-bg: #ffffff99; --inv-glass-ink: #2b2745; --inv-code-bg: #f4f3fa; --inv-code-ink: #2a2740; --inv-code-border: #cfc9e5; --inv-code-purple: #6a4fd0; --inv-code-cyan: #2b7f96; --inv-code-muted: #7a7690; --inv-eyebrow: #6655cf; --inv-copy-bg: #7a66d40a; --inv-soft-2: #4e4a68; --inv-soft-3: #8f7ddb; --inv-preview-border: #b6a5e766; --inv-preview-bg: #e9e6f5; --inv-shadow: #1b193022; --inv-badge-border: #8f84c840; --inv-badge-bg: #7a66d40a; --home-background: #f9f9fc; --home-surface: #fff; --home-ink: #1b1930; --home-muted: #727085; --home-border: #e5e4ee; --home-accent: #6655cf; --home-tint: #f0edfc; background: var(--home-background); color: var(--home-ink); }
+.dark .swift-home { --inv-bg: #0d1020; --inv-bg-strong: #121525; --inv-border: #292941; --inv-ink: #f6f6ff; --inv-ink-2: #acadc5; --inv-ink-3: #e2dff3; --inv-muted: #8787a1; --inv-soft: #d2ccf5; --inv-dot: #71738c; --inv-aurora: .48; --inv-grid: #b2b4ed08; --inv-panel: linear-gradient(135deg, #24243980, #171929d9); --inv-panel-border: #7b7aa63a; --inv-panel-line: #8784b420; --inv-tab: #9392ac; --inv-tab-hover: #e4defd; --inv-tab-bg: #9a84e81c; --inv-tab-on: #d2c5ff; --inv-code: #dedcf1; --inv-note: #9b99b3; --inv-glass-border: #8e8da93a; --inv-glass-bg: #e2dfff07; --inv-glass-ink: #dfdff4; --inv-code-bg: #131624; --inv-code-ink: #cbc8dc; --inv-code-border: #a397d224; --inv-code-purple: #b4a0f6; --inv-code-cyan: #92c8d5; --inv-code-muted: #8b879e; --inv-eyebrow: #b4a5e5; --inv-copy-bg: #c2b0fa08; --inv-soft-2: #b6b0ce; --inv-soft-3: #a590de; --inv-preview-border: #b6a5e736; --inv-preview-bg: #1d1f31; --inv-shadow: #0003; --inv-badge-border: #a296e330; --inv-badge-bg: #9894d308; --home-background: #0f101b; --home-surface: #171824; --home-ink: #efeff8; --home-muted: #a2a1b6; --home-border: #2b2b40; --home-accent: #b3a6ff; --home-tint: #26233e; }
+.swift-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--inv-bg); color: var(--inv-ink); border-bottom: 1px solid var(--inv-border); }
 .swift-hero-content { position: relative; z-index: 2; text-align: center; padding-top: 76px; padding-bottom: 54px; }
 .swift-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.swift-aurora i { position: absolute; width: 68%; height: 72%; filter: blur(80px); border-radius: 50%; opacity: .48; animation: swift-aurora 18s ease-in-out infinite alternate; }
+.swift-aurora i { position: absolute; width: 68%; height: 72%; filter: blur(80px); border-radius: 50%; opacity: var(--inv-aurora); animation: swift-aurora 18s ease-in-out infinite alternate; }
 .swift-aurora i:nth-child(1) { top: -42%; left: -12%; background: radial-gradient(ellipse, #5046b7, transparent 70%); }
 .swift-aurora i:nth-child(2) { top: 7%; right: -25%; background: radial-gradient(ellipse, #47329c, transparent 68%); animation-delay: -9s; }
 .swift-aurora i:nth-child(3) { bottom: -38%; left: 9%; background: radial-gradient(ellipse, #267d9e, transparent 65%); animation-delay: -5s; opacity: .35; }
-.swift-hero-grid { position: absolute; inset: 0; background-image: linear-gradient(#b2b4ed08 1px, transparent 1px), linear-gradient(90deg, #b2b4ed08 1px, transparent 1px); background-size: 68px 68px; mask-image: radial-gradient(ellipse at 50% 45%, #000, transparent 78%); pointer-events: none; }
+.swift-hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--inv-grid) 1px, transparent 1px), linear-gradient(90deg, var(--inv-grid) 1px, transparent 1px); background-size: 68px 68px; mask-image: radial-gradient(ellipse at 50% 45%, #000, transparent 78%); pointer-events: none; }
 .swift-hero-orbits { position: absolute; left: 50%; top: 44%; width: 1100px; height: 750px; transform: translate(-50%, -50%) rotate(-16deg); opacity: .35; pointer-events: none; }
 .swift-hero-orbits i { position: absolute; inset: 0; border: 1px solid #9a90e426; border-radius: 50%; }
 .swift-hero-orbits i:nth-child(2) { inset: 70px -70px; border-color: #80ced21a; }
 .swift-hero-orbits i:nth-child(3) { inset: -80px 90px; border-style: dashed; border-color: #9a90e41a; }
 .swift-hero-orbits i::before { content: ''; width: 5px; height: 5px; position: absolute; left: 15%; top: 14%; border-radius: 50%; background: #a5bcff; box-shadow: 0 0 16px 4px #8ca5ff50; animation: swift-glow 4s ease-in-out infinite; }
 .swift-hero-orbits i:nth-child(2)::before { left: auto; right: 13%; top: 19%; animation-delay: -2s; background: #ac87e4; }
-.swift-hero-badge { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #a296e330; border-radius: 999px; padding: 8px 16px; background: #9894d308; color: #d2ccf5; font-size: 10px; font-weight: 600; letter-spacing: .13em; }
+.swift-hero-badge { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--inv-badge-border); border-radius: 999px; padding: 8px 16px; background: var(--inv-badge-bg); color: var(--inv-soft); font-size: 10px; font-weight: 600; letter-spacing: .13em; }
 .swift-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #a597fc; box-shadow: 0 0 12px #ac99fc; }
-.swift-badge-separator { color: #76718f; }
+.swift-badge-separator { color: var(--inv-muted); }
 .swift-hero-title { font-size: clamp(56px, 7.2vw, 106px); font-weight: 780; line-height: 1.06; letter-spacing: -.065em; margin: 30px auto 0; }
 :lang(zh) .swift-hero-title { font-size: clamp(42px, 6vw, 82px); line-height: 1.22; letter-spacing: -.04em; }
 .swift-hero-gradient { background: linear-gradient(105deg, #a6ccff 8%, #b2a1ff 46%, #dda0e7 73%, #a6ccff 100%); background-size: 200% auto; background-clip: text; color: transparent; animation: swift-gradient 12s ease-in-out infinite; }
-.swift-hero-description { max-width: 690px; margin: 24px auto 0; color: #acadc5; font-size: 16px; line-height: 1.9; text-wrap: balance; }
-.swift-hero-description::first-line { color: #e2dff3; }
+.swift-hero-description { max-width: 690px; margin: 24px auto 0; color: var(--inv-ink-2); font-size: 16px; line-height: 1.9; text-wrap: balance; }
+.swift-hero-description::first-line { color: var(--inv-ink-3); }
 .swift-hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 28px 0 30px; }
 .swift-button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 13px 21px; font-size: 13px; font-weight: 650; transition: transform .2s, box-shadow .2s, border-color .2s; flex-shrink: 0; }
 .swift-button:hover { transform: translateY(-2px); }
 .swift-button-primary { background: linear-gradient(110deg, #7161df, #5153b8); color: #fff; border: 1px solid #ad9fff45; box-shadow: 0 3px 16px #6655cf24; }
 .swift-button-primary:hover { box-shadow: 0 6px 24px #6655cf50; }
-.swift-button-glass { border: 1px solid #8e8da93a; background: #e2dfff07; color: #dfdff4; }
+.swift-button-glass { border: 1px solid var(--inv-glass-border); background: var(--inv-glass-bg); color: var(--inv-glass-ink); }
 .swift-button-glass:hover { border-color: #b3a6ec80; }
 .swift-button-outline { background: var(--home-surface); border: 1px solid var(--home-border); color: var(--home-ink); }
-.swift-hero-github { display: flex; align-items: center; gap: 7px; color: #aaa9c0; font-size: 13px; margin-left: 8px; transition: color .2s; }
-.swift-hero-github:hover { color: #fff; }
-.swift-hero-footnote { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin-top: 22px; font-size: 9px; color: #8787a1; letter-spacing: .1em; }
-.swift-hero-footnote > span { height: 3px; width: 3px; border-radius: 50%; background: #71738c; }
+.swift-hero-github { display: flex; align-items: center; gap: 7px; color: var(--inv-muted); font-size: 13px; margin-left: 8px; transition: color .2s; }
+.swift-hero-github:hover { color: var(--inv-ink); }
+.swift-hero-footnote { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin-top: 22px; font-size: 9px; color: var(--inv-muted); letter-spacing: .1em; }
+.swift-hero-footnote > span { height: 3px; width: 3px; border-radius: 50%; background: var(--inv-dot); }
 
 /* 居中的双安装终端：整块及短命令居中，长代码仍可单独滚动。 */
-.swift-install { width: min(100%, 640px); margin-inline: auto; border: 1px solid #7b7aa63a; border-radius: 14px; background: linear-gradient(135deg, #24243980, #171929d9); backdrop-filter: blur(14px); box-shadow: 0 20px 70px #0003, inset 0 1px #fff04; overflow: hidden; }
-.swift-install-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #8784b420; height: 36px; padding: 0 17px; }
+.swift-install { width: min(100%, 640px); margin-inline: auto; border: 1px solid var(--inv-panel-border); border-radius: 14px; background: var(--inv-panel); backdrop-filter: blur(14px); box-shadow: 0 20px 70px #0003, inset 0 1px #fff04; overflow: hidden; }
+.swift-install-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--inv-panel-line); height: 36px; padding: 0 17px; }
 .swift-terminal-dots { display: inline-flex; gap: 5px; }
 .swift-terminal-dots i { width: 6px; height: 6px; border-radius: 50%; background: #b48991; }
 .swift-terminal-dots i:nth-child(2) { background: #b9a57c; }
 .swift-terminal-dots i:nth-child(3) { background: #7ea49d; }
-.swift-install-caption { display: inline-flex; gap: 6px; align-items: center; color: #84849e; font-size: 9px; letter-spacing: .14em; }
-.swift-install-runtime { font-size: 10px; color: #72748e; }
+.swift-install-caption { display: inline-flex; gap: 6px; align-items: center; color: var(--inv-muted); font-size: 9px; letter-spacing: .14em; }
+.swift-install-runtime { font-size: 10px; color: var(--inv-muted); }
 .swift-install-tabs { display: flex; justify-content: center; gap: 4px; padding: 12px 10px 0; }
-.swift-install-tabs button { display: inline-flex; align-items: center; gap: 7px; border-radius: 7px; padding: 7px 14px; font-size: 12px; color: #9392ac; transition: background .2s, color .2s; }
-.swift-install-tabs button:hover { color: #e4defd; }
-.swift-install-tabs button[aria-selected=true] { background: #9a84e81c; color: #d2c5ff; box-shadow: inset 0 0 0 1px #a897ea20; }
+.swift-install-tabs button { display: inline-flex; align-items: center; gap: 7px; border-radius: 7px; padding: 7px 14px; font-size: 12px; color: var(--inv-tab); transition: background .2s, color .2s; }
+.swift-install-tabs button:hover { color: var(--inv-tab-hover); }
+.swift-install-tabs button[aria-selected=true] { background: var(--inv-tab-bg); color: var(--inv-tab-on); box-shadow: inset 0 0 0 1px var(--inv-badge-border); }
 .swift-install-command { display: flex; align-items: flex-start; justify-content: center; gap: 16px; margin: 20px 24px 13px; min-height: 68px; }
-.swift-install-command pre { min-width: 0; max-width: 100%; width: fit-content; margin: 4px 0 0; overflow-x: auto; text-align: left; font-size: 13px; line-height: 1.9; color: #dedcf1; animation: swift-command-in .2s ease-out; }
-.swift-install-command .swift-copy { margin-top: 2px; border-color: #7f749634; background: #c2b0fa08; color: #a9a4c7; }
-.swift-install-note { margin: 0 auto; max-width: 540px; padding: 0 18px 17px; font-size: 10px; line-height: 1.7; color: #9b99b3; text-wrap: balance; min-height: 50px; }
+.swift-install-command pre { min-width: 0; max-width: 100%; width: fit-content; margin: 4px 0 0; overflow-x: auto; text-align: left; font-size: 13px; line-height: 1.9; color: var(--inv-code); animation: swift-command-in .2s ease-out; }
+.swift-install-command .swift-copy { margin-top: 2px; border-color: var(--inv-panel-border); background: var(--inv-copy-bg); color: var(--inv-tab); }
+.swift-install-note { margin: 0 auto; max-width: 540px; padding: 0 18px 17px; font-size: 10px; line-height: 1.7; color: var(--inv-note); text-wrap: balance; min-height: 50px; }
 .swift-copy { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px; background: var(--color-fd-card); border: 1px solid var(--color-fd-border); border-radius: 8px; color: var(--color-fd-muted-foreground); font-size: 11px; transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0; }
 .swift-copy:hover, .swift-copy[data-copied=true] { color: var(--color-fd-primary); border-color: var(--color-fd-ring); }
 .swift-copy-icon { width: 32px; height: 32px; padding: 0; }
@@ -210,11 +214,11 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .chip-left { left: 1%; top: 39%; }
 .chip-right { right: 1%; top: 39%; }
 .chip-bottom { bottom: 0; }
-.swift-code-visual { display: flex; flex-direction: column; justify-content: center; gap: 12px; border-radius: 9px; padding: 18px; background: #131624; color: #cbc8dc; font-family: Menlo, Consolas, monospace; font-size: 10px; line-height: 1.6; border: 1px solid #a397d224; }
-.swift-code-purple { color: #b4a0f6; }
-.swift-code-cyan { color: #92c8d5; }
-.swift-code-muted { color: #8b879e; }
-.swift-cursor { display: inline-block; width: 5px; height: 11px; background: #b4a0f6; margin-left: 5px; vertical-align: middle; animation: swift-cursor 1.3s steps(2) infinite; }
+.swift-code-visual { display: flex; flex-direction: column; justify-content: center; gap: 12px; border-radius: 9px; padding: 18px; background: var(--inv-code-bg); color: var(--inv-code-ink); font-family: Menlo, Consolas, monospace; font-size: 10px; line-height: 1.6; border: 1px solid var(--inv-code-border); }
+.swift-code-purple { color: var(--inv-code-purple); }
+.swift-code-cyan { color: var(--inv-code-cyan); }
+.swift-code-muted { color: var(--inv-code-muted); }
+.swift-cursor { display: inline-block; width: 5px; height: 11px; background: var(--inv-code-purple); margin-left: 5px; vertical-align: middle; animation: swift-cursor 1.3s steps(2) infinite; }
 .swift-remote-visual { display: flex; align-items: center; justify-content: center; gap: 5px; }
 .swift-remote-visual > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: var(--feature-color); border: 1px solid var(--home-border); background: var(--home-surface); border-radius: 9px; width: 61px; height: 67px; flex-shrink: 0; }
 .swift-remote-visual > div span { font-size: 8px; color: var(--home-muted); }
@@ -231,17 +235,17 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 
 /* 工作台展示和页尾，不允许位图或长代码撑开布局。 */
 .swift-workbench { padding-bottom: 32px; }
-.swift-workbench-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr); gap: 40px; padding: 48px 0 48px 44px; background: #121525; color: #f5f3ff; border: 1px solid #292b45; border-radius: 20px; overflow: hidden; position: relative; }
-.swift-workbench-card::before { content: ''; position: absolute; pointer-events: none; inset: 0; background: radial-gradient(ellipse at 90% 70%, #6351ad2e, transparent 68%); }
+.swift-workbench-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr); gap: 40px; padding: 48px 0 48px 44px; background: var(--inv-bg-strong); color: var(--inv-ink); border: 1px solid var(--inv-border); border-radius: 20px; overflow: hidden; position: relative; }
+.swift-workbench-card::before { content: ''; position: absolute; pointer-events: none; inset: 0; background: radial-gradient(ellipse at 90% 70%, #6351ad24, transparent 68%); }
 .swift-workbench-copy { position: relative; z-index: 1; min-width: 0; }
-.swift-workbench-copy .swift-eyebrow { color: #b4a5e5; }
+.swift-workbench-copy .swift-eyebrow { color: var(--inv-eyebrow); }
 .swift-workbench-copy h2 { font-size: 36px; font-weight: 680; line-height: 1.2; letter-spacing: -.045em; margin: 17px 0; text-wrap: balance; }
-.swift-workbench-copy > p { font-size: 12px; line-height: 1.9; color: #a4a2ba; }
-.swift-workbench-tags { display: flex; gap: 14px; margin: 23px 0 28px; color: #b6b0ce; font-size: 10px; flex-wrap: wrap; }
-.swift-workbench-tags span::before { content: '·'; color: #a590de; margin-right: 6px; }
-.swift-workbench-preview { min-width: 0; width: 100%; align-self: center; z-index: 1; border: 1px solid #b6a5e736; border-radius: 12px 0 0 12px; overflow: hidden; transform: perspective(1200px) rotateY(-6deg); box-shadow: -10px 20px 60px #0003; background: #1d1f31; }
+.swift-workbench-copy > p { font-size: 12px; line-height: 1.9; color: var(--inv-ink-2); }
+.swift-workbench-tags { display: flex; gap: 14px; margin: 23px 0 28px; color: var(--inv-soft-2); font-size: 10px; flex-wrap: wrap; }
+.swift-workbench-tags span::before { content: '·'; color: var(--inv-soft-3); margin-right: 6px; }
+.swift-workbench-preview { min-width: 0; width: 100%; align-self: center; z-index: 1; border: 1px solid var(--inv-preview-border); border-radius: 12px 0 0 12px; overflow: hidden; transform: perspective(1200px) rotateY(-6deg); box-shadow: -10px 20px 60px var(--inv-shadow); background: var(--inv-preview-bg); }
 .swift-workbench-preview img { display: block; width: 100%; height: auto; }
-.swift-window-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 9px; color: #9390ac; }
+.swift-window-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 9px; color: var(--inv-code-muted); }
 .swift-window-tag { font-size: 7px; letter-spacing: .1em; }
 .swift-performance { padding-block: 20px 64px; }
 .swift-performance-card { display: flex; align-items: center; gap: 24px; border: 1px solid var(--home-border); border-radius: 16px; padding: 28px 32px; background: var(--home-surface); }

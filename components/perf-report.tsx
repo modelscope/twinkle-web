@@ -84,10 +84,10 @@ function Chart({ curve }: { curve: Curve }) {
         ))}
       </svg>
       <div className="mt-2 flex flex-wrap gap-4 text-xs">
-        {curve.series.map((s) => <a key={s.mode} href={s.source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 underline">
+        {curve.series.map((s) => <span key={s.mode} className="inline-flex items-center gap-1.5">
           <svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" strokeWidth={2}
             stroke={MODE_STYLE[s.mode]?.color} strokeDasharray={MODE_STYLE[s.mode]?.dash || undefined} /></svg>{s.mode}
-        </a>)}
+        </span>)}
       </div>
     </figure>
   );
@@ -114,14 +114,9 @@ export function PerfReport({ data, zh }: { data: PerfData; zh: boolean }) {
   return (
     <div className="space-y-6">
       <div className="swift-card p-4 text-sm space-y-2">
-        <p>{zh ? '硬件：8 × NVIDIA H20 96GB；每项实际用卡和放置见下表来源。' : 'Hardware: 8 × NVIDIA H20 96GB; per-run devices and placement are recorded in sources.'}</p>
-        <p>{zh ? '有效 batch、数据顺序、LoRA 初始化与超参对齐后比较曲线。计时区分稳态、全周期、计算段及总墙钟；不同口径不计算统一加速倍数。v5 整秒计时有量化噪声。'
-          : 'Align effective batch, data order, LoRA initialization and hyperparameters. Steady steps, full cycles, compute segments and total wall clock are distinct; no ratios across timing scopes. v5 integer-second timing has quantization noise.'}</p>
-        <p>{zh ? '4B remote GRPO 曲线采用最新重跑；旧计时单独保留来源，不代表重跑时延。Router replay R2 与 R3 分开显示。' : '4B remote GRPO curves use the latest rerun; historical timing is separate and does not measure that rerun. Router replay R2 and R3 are shown separately.'}</p>
-        <p>{zh ? '协议与版本记录：' : 'Protocol and versions: '}{data.protocol.sources.map((url, i) =>
-          <a key={url} href={url} target="_blank" rel="noreferrer" className="mr-3 underline">{['Protocol', 'Version lock', 'Verdicts'][i]}</a>)}</p>
-        <p className="break-all text-xs">{Object.entries(data.protocol.baseline_commits).map(([name, commit]) => `${name}: ${commit}`).join(' · ')}</p>
-        <p className="text-xs">{zh ? '以上为批次起始基线；各运行的后续版本记录以来源为准。结果快照 commit：' : 'These are batch starting baselines; per-run follow-up versions are recorded in sources. Results snapshot commit: '}{data.table.commit}</p>
+        <p>{zh ? '硬件：8 × NVIDIA H20 96GB。有效 batch，数据顺序，LoRA 初始化与超参对齐后比较曲线。计时区分稳态，全周期，计算段及总墙钟；不同口径不计算统一加速倍数。'
+          : 'Hardware: 8 × NVIDIA H20 96GB. Curves are compared after aligning effective batch, data order, LoRA initialization and hyperparameters. Steady steps, full cycles, compute segments and total wall clock are distinct; no ratios across timing scopes.'}</p>
+        <p>{zh ? '4B remote GRPO 曲线采用最新重跑；Router replay R2 与 R3 分开显示。' : '4B remote GRPO curves use the latest rerun; router replay R2 and R3 are shown separately.'}</p>
       </div>
       <div className="flex flex-wrap gap-3 text-sm">
         <label>{zh ? '模型 ' : 'Model '}<select className="rounded border bg-fd-card px-2 py-1.5" value={model} onChange={(e) => setModel(e.target.value)}>
@@ -131,7 +126,7 @@ export function PerfReport({ data, zh }: { data: PerfData; zh: boolean }) {
       </div>
       <div className="swift-card overflow-x-auto">
         <table className="w-full text-sm"><thead><tr className="border-b text-left">
-          {[zh ? '形态 / 计时口径' : 'Mode / timing scope', zh ? '每 step (s)' : 'Seconds / step', 'tokens/s', zh ? '总墙钟 (s)' : 'Total wall (s)', zh ? '条件与来源' : 'Conditions and source'].map((text) => <th key={text} className="px-4 py-2.5">{text}</th>)}
+          {[zh ? '形态 / 计时口径' : 'Mode / timing scope', zh ? '每 step (s)' : 'Seconds / step', 'tokens/s', zh ? '总墙钟 (s)' : 'Total wall (s)', zh ? '条件' : 'Conditions'].map((text) => <th key={text} className="px-4 py-2.5">{text}</th>)}
         </tr></thead><tbody>{rows.map((r) => <tr key={r.mode} className="border-b last:border-0">
           <td className="px-4 py-2.5">{r.mode}<div className="text-xs text-fd-muted-foreground">{TIMING[r.timing]?.[zh ? 0 : 1] ?? r.timing}</div></td>
           <td className="px-4 py-2.5 tabular-nums">{display(r.step_wall_clock_s, zh)}{r.std_s != null && ` ± ${r.std_s.toFixed(3)}`}</td>
@@ -140,14 +135,14 @@ export function PerfReport({ data, zh }: { data: PerfData; zh: boolean }) {
           <td className="px-4 py-2.5 text-xs"><div>{r.config}</div><div>{r.window} · {r.timing_note}</div>
             {r.first_step_s != null && <div>{zh ? '首步含启动：' : 'First step including startup: '}{r.first_step_s}s</div>}
             {r.elapsed_s != null && <div>{zh ? '记录累计 elapsed：' : 'Recorded cumulative elapsed: '}{r.elapsed_s}s</div>}
-            <a href={r.source_log} target="_blank" rel="noreferrer" className="underline">{zh ? '原始计时记录' : 'Timing source'}</a></td>
+          </td>
         </tr>)}</tbody></table>
       </div>
       {curves.length > 0 && <div className="grid gap-4 lg:grid-cols-2">{curves.map((c) => <Chart key={c.metric} curve={c} />)}</div>}
       <div className="swift-card p-4 text-sm">
         <h3>{zh ? '曲线与稳定性' : 'Curves and stability'}</h3>
         {stability.map((s) => <div key={s.mode} className="mt-3">
-          <a href={s.source} target="_blank" rel="noreferrer" className="underline">{s.mode} · {s.steps} steps</a>
+          <span className="font-medium">{s.mode} · {s.steps} steps</span>
           {s.loss && <span> · loss {s.loss.first} → {s.loss.last}</span>}
           {s.reward && <span> · reward {s.reward.early_mean?.toFixed(4)} → {s.reward.late_mean?.toFixed(4)} ({zh ? '前 / 后 5 步均值' : 'first / last 5-step means'})</span>}
           <div>grad_norm: {s.grad_norm ? `${s.grad_norm.min}–${s.grad_norm.max}` : (zh ? '未记录' : 'Not recorded')}
@@ -155,7 +150,7 @@ export function PerfReport({ data, zh }: { data: PerfData; zh: boolean }) {
             {s.ratio_oob_low && ` · ratio_oob_low: ${s.ratio_oob_low.min}–${s.ratio_oob_low.max}`}</div>
         </div>)}
         {pairs.map((p) => <p key={`${p.a}-${p.b}`} className="mt-2">
-          <a href={p.source} target="_blank" rel="noreferrer" className="underline">{p.a} ↔ {p.b}</a>: {(p.median_rel_dev * 100).toFixed(3)}% {zh ? '逐步相对差中位数' : 'median relative deviation'} · <a href={p.endpoint_source ?? p.source} className="underline">{(p.endpoint_rel_dev * 100).toFixed(3)}% {zh ? '终点差' : 'endpoint deviation'}</a> · <a href={p.verdict_source ?? p.source} target="_blank" rel="noreferrer" className="underline">{p.verdict}</a>
+          <span className="font-medium">{p.a} ↔ {p.b}</span>: {(p.median_rel_dev * 100).toFixed(3)}% {zh ? '逐步相对差中位数' : 'median relative deviation'} · {(p.endpoint_rel_dev * 100).toFixed(3)}% {zh ? '终点差' : 'endpoint deviation'} · {p.verdict}
         </p>)}
         {model === 'Qwen3.5-4B' && task === 'sft' && <p className="mt-3">{zh ? '同配置 v5-ray 复跑逐步 loss 相等：' : 'Identical v5-ray repeat losses: '}{data.self_control.exact_equal_steps}/{data.self_control.steps} steps.</p>}
         <p className="mt-3 text-fd-muted-foreground">{zh ? 'SFT 判据为首步紧配、终点差 <5% 且无单调系统发散。GRPO 查看 reward 趋势与有限梯度，不要求采样轨迹逐位一致。该批训练回归不代表下游能力榜单。' : 'SFT requires aligned initial loss, endpoint deviation below 5% and no monotonic systematic divergence. GRPO compares reward trends and finite gradients, not bitwise trajectories. Training regression is not a downstream leaderboard.'}</p>

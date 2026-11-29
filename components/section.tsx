@@ -7,6 +7,7 @@ import { sectionPage, sectionTree, type blogSource as BlogSource } from '@/lib/s
 import { editOptionsFromUrl } from '@/lib/edit-url';
 import { findNeighbour } from 'fumadocs-core/page-tree';
 import type { SectionKind } from './reading-layout';
+import { plainToc } from '@/lib/toc';
 
 // All section collections share the same defineDocs schema, so one concrete
 // loader type describes them all (a bare ReturnType<typeof loader> loses it).
@@ -27,7 +28,7 @@ export async function SectionPage({ source, section, params }: {
   const editUrl = (page.data as { editUrl?: string }).editUrl;
 
   return (
-    <DocsPage className="swift-reading-page" toc={page.data.toc} full={page.data.full}
+    <DocsPage className="swift-reading-page" toc={plainToc(page.data.toc)} full={page.data.full}
       editOnGithub={editOptionsFromUrl(editUrl)} footer={{ items: findNeighbour(tree, page.url) }}>
       <div className="swift-reading-meta"><span>{section.toUpperCase()}</span><span>SWIFT × TWINKLE</span></div>
       <DocsTitle>{page.data.title}</DocsTitle>

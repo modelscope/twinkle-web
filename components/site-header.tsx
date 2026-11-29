@@ -44,9 +44,11 @@ export function SiteHeader() {
         <div className="swift-header-tools">
           {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="swift-header-icon" />}
           {icons.map((item, i) => item.type === 'icon' && (
-            <LinkItem key={i} item={item} className="swift-header-icon" aria-label={item.label} title={item.label}>
-              {item.icon}
-            </LinkItem>
+            <span key={i} className="swift-tip" data-tip={item.label}>
+              <LinkItem item={item} className="swift-header-icon" aria-label={item.label} title={item.label}>
+                {item.icon}
+              </LinkItem>
+            </span>
           ))}
           <span className="swift-header-divider" aria-hidden="true" />
           {slots.languageSelect && (

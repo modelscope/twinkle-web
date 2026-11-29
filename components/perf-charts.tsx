@@ -25,17 +25,18 @@ function Frame({ title, note, children }: { title: string; note?: string; childr
   );
 }
 
-/** Steady-state seconds per step per task, one bar group per training mode. */
+/** Steady-state speed (steps per hour) per task, one bar group per training mode; longer is faster. */
 export function SpeedChart() {
   const { locale } = useI18n();
   const zh = locale === 'zh';
   const rows = perf.speed;
   if (!rows.length) return null;
-  const L = 230, W = 760, H = 34 + rows.length * 34, max = Math.max(...rows.flatMap((r) => MODES.map((m) => r[m.key] ?? 0)));
+  const speed = (seconds: number | null) => (seconds == null ? null : 3600 / seconds);
+  const L = 230, W = 760, H = 34 + rows.length * 34, max = Math.max(...rows.flatMap((r) => MODES.map((m) => speed(r[m.key]) ?? 0)));
   const x = (v: number) => L + (v / max) * (W - L - 70);
   return (
-    <Frame title={zh ? '稳态每步耗时（秒）' : 'Steady-state seconds per step'} note={zh ? 'v4 / ray / remote 同图对照；无记录的形态留空' : 'v4 / ray / remote side by side; unrecorded modes are blank'}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? '稳态每步耗时' : 'Steady-state seconds per step'} className="w-full">
+    <Frame title={zh ? '稳态速度（步 / 小时，越长越快）' : 'Steady-state speed (steps per hour, longer is faster)'} note={zh ? 'v4 / ray / remote 同图对照；无记录的形态留空' : 'v4 / ray / remote side by side; unrecorded modes are blank'}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? '稳态速度' : 'Steady-state speed'} className="w-full">
         {MODES.map((m, i) => (
           <g key={m.key} transform={`translate(${L + i * 90} 12)`}>
             <rect width={10} height={10} y={-5} fill={m.color} /><text x={16} fontSize={11} fill="currentColor">{m.label}</text>
@@ -47,12 +48,12 @@ export function SpeedChart() {
             <g key={r.task}>
               <text x={0} y={y + 14} fontSize={11} fill="currentColor">{r.task}</text>
               {MODES.map((m, k) => {
-                const v = r[m.key];
+                const v = speed(r[m.key]);
                 if (v == null) return <text key={m.key} x={L + 4} y={y + 8 + k * 9} fontSize={10} fill="currentColor" opacity={0.45}>{zh ? '未记录' : 'n/a'}</text>;
                 return (
                   <g key={m.key}>
                     <rect x={L} y={y + k * 9} width={x(v) - L} height={7} rx={2} fill={m.color} />
-                    <text x={x(v) + 5} y={y + 7 + k * 9} fontSize={10} fill="currentColor">{v}</text>
+                    <text x={x(v) + 5} y={y + 7 + k * 9} fontSize={10} fill="currentColor">{v.toFixed(v < 10 ? 2 : 1)}</text>
                   </g>
                 );
               })}

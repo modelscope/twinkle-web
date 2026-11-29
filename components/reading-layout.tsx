@@ -45,7 +45,8 @@ export function ReadingLayout({ section, lang, tree, version, banner, children }
     <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }} className="swift-reading-layout">
       <DocsLayout tree={tree}
         nav={{ title: <span className="swift-sidebar-title"><Icon size={17} />{label}</span>, url: entry }}
-        sidebar={{ banner }}
+        // Every folder starts expanded; readers still collapse them by hand.
+        sidebar={{ banner, defaultOpenLevel: 10 }}
         themeSwitch={{ enabled: false }} i18n={false}
         slots={{ header: ReadingToolbar }}
         containerProps={{ className: "swift-docs-shell",

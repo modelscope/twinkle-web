@@ -13,10 +13,13 @@ export function baseOptions(locale: string): BaseLayoutProps {
       url: `/${locale}/`,
     },
     links: [
+      // Order: the two most consulted pages first, then the section entries.
+      { text: zh ? '模型与数据集' : 'Models & Datasets', url: `/${locale}/docs/${LATEST_VERSION}/get-started/models-and-datasets/`, active: 'nested-url' },
+      { text: zh ? '命令行参数' : 'CLI Parameters', url: `/${locale}/docs/${LATEST_VERSION}/interfaces/cli/`, active: 'nested-url' },
       { text: zh ? '文档' : 'Docs', url: `/${locale}/docs/${LATEST_VERSION}/`, active: 'nested-url' },
-      { text: zh ? '技术博客' : 'Blog', url: `/${locale}/blog/${site.sections.blog.entry}/`, active: 'nested-url' },
       { text: 'TrainBench', url: `/${locale}/webui/${site.sections.webui.entry}/`, active: 'nested-url' },
       { text: zh ? '服务化' : 'Services', url: `/${locale}/services/${site.sections.services.entry}/`, active: 'nested-url' },
+      { text: zh ? '技术博客' : 'Blog', url: `/${locale}/blog/${site.sections.blog.entry}/`, active: 'nested-url' },
       {
         type: 'icon',
         url: site.repos.swift,

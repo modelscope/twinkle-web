@@ -95,19 +95,19 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     { kind: 'hardware', icon: Cpu, label: 'HARDWARE FLEXIBILITY', title: zh ? '多硬件环境支持' : 'Multiple hardware backends',
       body: zh ? '支持 NVIDIA GPU，昇腾 NPU 以及更多硬件平台，提供 Transformers 与 Megatron 两种训练后端和多种并行方式。'
         : 'NVIDIA GPUs, Ascend NPUs and more hardware platforms, with Transformers and Megatron backends and several parallelism options.',
-      href: `${docs}get-started/installation/`, tags: ['CUDA', 'Ascend NPU', 'HF', 'Megatron'] },
+      href: `${docs}platforms/`, tags: ['CUDA', 'Ascend NPU', 'HF', 'Megatron'] },
     { kind: 'custom', icon: Terminal, label: 'OWN YOUR TRAINING LOOP', title: zh ? '灵活定制的训练过程' : 'Customizable training',
       body: zh ? '命令行开箱即用，Config 与代码 API 可以组合使用；loss，reward，数据与模板均支持自定义，无需重写训练栈。'
         : 'The CLI works out of the box and composes with Config and code APIs; loss, reward, data and templates are customizable without rewriting the training stack.',
-      href: `${docs}interfaces/mp-separation/`, tags: ['CLI', 'Config', 'Code API', 'Plugins'] },
+      href: `${docs}interfaces/plugins/`, tags: ['CLI', 'Config', 'Code API', 'Plugins'] },
     { kind: 'remote', icon: Network, label: 'LOCAL CODE · REMOTE COMPUTE', title: zh ? '同命令远程训练' : 'Remote training with the same command',
       body: zh ? '通过 --mode remote 连接 twinkle-server，驱动逻辑留在本地，训练计算在远端集群执行，命令行与配置不变。'
         : 'Connect to twinkle-server with --mode remote; the driver stays local while training runs on the remote cluster, with the same CLI and config.',
-      href: `${docs}interfaces/mp-separation/`, tags: ['Ray', 'Remote', 'twinkle-server'] },
+      href: `${docs}interfaces/server-client/`, tags: ['Ray', 'Remote', 'twinkle-server'] },
     { kind: 'tools', icon: Wrench, label: 'THE COMPLETE TOOLCHAIN', title: zh ? '全功能工具箱' : 'Complete toolchain',
       body: zh ? 'EvalScope 评测，量化，推理与部署命令，配合可组合的 twinkle 组件，覆盖从实验到应用的完整流程。'
         : 'Evaluation with EvalScope, quantization, inference and deployment commands, with composable twinkle components covering the full workflow.',
-      href: `/${lang}/services/${site.sections.services.entry}/`, tags: ['EvalScope', 'vLLM', 'SGLang', 'Quantization'] },
+      href: `${docs}interfaces/cli/`, tags: ['EvalScope', 'vLLM', 'SGLang', 'Quantization'] },
   ];
 
   return (
@@ -119,7 +119,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="swift-hero-content swift-container">
           <div className="swift-hero-badge"><span className="swift-live-dot" /> SWIFT 5 <span className="swift-badge-separator">/</span> BUILT ON TWINKLE</div>
           <h1 id="hero-heading" className="swift-hero-title">
-            {zh ? 'SWIFT' : 'The SWIFT training stack'}
+            {zh ? '欢迎使用 SWIFT 5' : 'Meet MS-SWIFT 5'}
           </h1>
           <p className="swift-hero-description">
             {zh ? 'Day0 支持新模型的一站式大模型训练框架，全量训练工具开箱即用。' : 'An all-in-one large-model training framework with day-0 support for new models and a complete training toolchain out of the box.'}
