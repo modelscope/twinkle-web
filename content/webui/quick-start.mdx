@@ -1,9 +1,9 @@
 ---
-title: WebUI Quick Start
-description: Install ms-webui, create a training task, and inspect logs, metrics and artifacts.
+title: TrainBench Quick Start
+description: Install TrainBench, create a training task, and inspect logs, metrics and artifacts.
 ---
 
-ms-webui is the SWIFT and twinkle web workspace. One program serves the UI and task APIs. Training runs on the WebUI host or a configured remote service, not inside the browser.
+TrainBench is the SWIFT and twinkle web workspace. One program serves the UI and task APIs. Training runs on the TrainBench host or a configured remote service, not inside the browser.
 
 ## Install and launch
 
@@ -11,17 +11,17 @@ Install SWIFT in the Python environment used for task execution. NVIDIA examples
 
 ```bash
 pip install 'ms-swift>=5.0.0'
-npm install -g @modelscope/ms-webui
-ms-webui
+npm install -g @modelscope/trainbench
+trainbench
 ```
 
-The launcher checks `ms-swift >= 5.0` before printing its URL. Open that address; no separate backend is required. WebUI and the `swift` command should use the same Python environment.
+The launcher checks `ms-swift >= 5.0` before printing its URL. Open that address; no separate backend is required. TrainBench and the `swift` command should use the same Python environment.
 
 Source launch requires Node.js 18 or later:
 
 ```bash
-git clone https://github.com/modelscope/ms-webui.git
-cd ms-webui/webui
+git clone https://github.com/modelscope/trainbench.git
+cd trainbench/webui
 npm install
 npm run dev
 ```
@@ -36,11 +36,11 @@ The development server serves both API and pages. Protect a workspace capable of
 4. Submit and open task details to inspect the command, live logs and loss / lr curves.
 5. After completion, inspect checkpoints and load the adapter with the same model and template for inference or deployment.
 
-The matching copyable command is in [Quick Start](/en/docs/5.0.0.dev/get-started/quick-start). WebUI uses existing SWIFT parameter semantics.
+The matching copyable command is in [Quick Start](/en/docs/5.0.0.dev/get-started/quick-start). TrainBench uses existing SWIFT parameter semantics.
 
 ## Manage tasks
 
-The task list retains history; details expose logs, metrics and artifacts. Closing a browser does not stop tasks. Stopping is explicit, and exiting WebUI does not necessarily stop external task processes. Inspect actual task state after restarting.
+The task list retains history; details expose logs, metrics and artifacts. Closing a browser does not stop tasks. Stopping is explicit, and exiting TrainBench does not necessarily stop external task processes. Inspect actual task state after restarting.
 
 State is derived from files under `SWIFT_WEBUI_HOME`, defaulting to `~/.swift/webui`. A task's `run.sh` can be replayed without the UI. Check devices, paths and credentials before replaying to avoid overwrites or duplicate service processes.
 
@@ -50,4 +50,4 @@ Configure a real API endpoint or ready local deployment. A deployment task start
 
 Agent tools have session-level approval controls. Confirm tool permissions, file scope and budget before authorizing training or scripts. See [Server and Client](/en/docs/5.0.0.dev/interfaces/server-client) for remote training setup.
 
-Continue with [Features](./features.mdx) and [Benchmarks](./benchmarks.mdx). See the [ms-webui README](https://github.com/modelscope/ms-webui#readme) for the source and launcher.
+Continue with [Features](./features.mdx) and [Benchmarks](./benchmarks.mdx). See the [TrainBench README](https://github.com/modelscope/trainbench#readme) for the source and launcher.

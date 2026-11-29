@@ -49,7 +49,7 @@ for item in service.get_server_capabilities().supported_models:
 
 ## API 推理
 
-ModelScope API 推理入口为 `https://api-inference.modelscope.cn/v1`，与训练 gateway 不同。WebUI 的模型配置使用该地址，通过平台 token 和已开放的模型 ID 调用；官方规则见 [API 推理说明](https://www.modelscope.cn/docs/model-service/API-Inference/intro)。
+ModelScope API 推理入口为 `https://api-inference.modelscope.cn/v1`，与训练 gateway 不同。TrainBench 的模型配置使用该地址，通过平台 token 和已开放的模型 ID 调用；官方规则见 [API 推理说明](https://www.modelscope.cn/docs/model-service/API-Inference/intro)。
 
 ```python
 import os
@@ -73,4 +73,4 @@ print(response.choices[0].message.content)
 
 确认账号权限、模型许可、费用或体验额度、数据保留与隐私规则、网络访问和最大请求规模。平台调整模型与资源时，以能力查询和官方公告为准。示例没有调用服务或产生计费的授权含义；实际训练或生成前由用户确认预算。
 
-WebUI 模型设置与任务操作见[快速启动](/zh/webui/quick-start)，训练效率与回归见[性能](/zh/performance)。
+TrainBench 模型设置与任务操作见[快速启动](/zh/webui/quick-start)，训练效率与回归见[性能](/zh/performance)。

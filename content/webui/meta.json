@@ -1,4 +1,9 @@
 {
-  "title": "WebUI",
-  "pages": ["index", "quick-start", "features", "benchmarks"]
+  "title": "TrainBench",
+  "pages": [
+    "index",
+    "quick-start",
+    "features",
+    "benchmarks"
+  ]
 }
