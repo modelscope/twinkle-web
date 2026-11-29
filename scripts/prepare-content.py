@@ -194,6 +194,14 @@ def copy_swift_v5(swift: Path, commit: str, pages):
             dest = DOCS_OUT / rel.with_name(rel.stem + suffix + ".mdx")
             dest.parent.mkdir(parents=True, exist_ok=True)
             text = src.read_text()
+            # Source pages use standard markdown image syntax with a path relative to the mdx
+            # file, so IDE markdown previews render them. The site serves the same files from
+            # public/images/v5 (copy_assets); rewrite to the site component here.
+            text = re.sub(
+                r'''!\[([^\]]*)\]\((?:\.\./)+assets/([^/)"\s]+)\)''',
+                lambda m: f'<ArchitectureDiagram src="/images/v5/{m.group(2)}" alt="{m.group(1)}" />',
+                text,
+            )
             if "editUrl:" not in text:
                 url = f"https://github.com/modelscope/ms-swift/blob/{commit}/{src.relative_to(swift)}"
                 text = re.sub(r"^---\n", f"---\neditUrl: {url}\n", text, count=1)
@@ -465,14 +473,16 @@ def copy_assets(swift: Path):
             shutil.copy2(src, dest / shot)
     diagrams = dest / "v5"
     diagrams.mkdir(parents=True, exist_ok=True)
-    for topic in ("mp-separation", "server-client"):
-        for lang in ("en", "zh"):
-            name = f"{topic}.{lang}.svg"
-            src = swift / "docs/v5/assets" / name
-            if not src.is_file():
-                fail(f"architecture diagram missing: {src}")
-            shutil.copy2(src, diagrams / name)
-    print("[prepare-content] assets copied")
+    # Every svg under docs/v5/assets is a site diagram; pages reference them via
+    # ../../assets/<name> (rewritten to /images/v5/<name> in copy_swift_v5).
+    assets = swift / "docs/v5/assets"
+    copied = 0
+    for src in sorted(assets.glob("*.svg")):
+        shutil.copy2(src, diagrams / src.name)
+        copied += 1
+    if not copied:
+        fail(f"no architecture diagrams under {assets}")
+    print(f"[prepare-content] assets copied ({copied} diagrams)")
 
 
 # 每条曲线固定到已完成的运行；不混入 ga8 或 premerge 对照。
