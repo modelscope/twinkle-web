@@ -12,7 +12,7 @@
     "docs/guide/server-client": "docs/5.0.0.dev/interfaces/server-client",
     "docs/guide/taas": "services/modelscope",
     "docs/reference": "docs/5.0.0.dev/interfaces/cli",
-    "blog": "blog",
+    "blog": "blog/offline-distillation",
     "blog/modelscope-taas": "services/modelscope",
     "blog/multi-lora": "docs/5.0.0.dev/interfaces/server-client",
     "blog/openenv": "docs/5.0.0.dev/training/agentic",

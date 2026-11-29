@@ -1,14 +1,18 @@
 import Link from 'next/link';
+import { Brand, Favicon } from '@/components/brand';
 import { ArrowRight, Compass } from 'lucide-react';
 import { LATEST_VERSION } from '@/lib/versions';
-import { asset } from '@/lib/site';
 
 export default function NotFound() {
   return (
     <html lang="en">
+      <head>
+        <Favicon />
+        <title>404 · ms-swift</title>
+      </head>
       <body className="swift-error-body swift-surface-page">
         <div className="swift-soft-beams" aria-hidden="true"><i /><i /><i /></div>
-        <Link href="/en/" className="swift-error-brand"><img src={asset('/images/swift-mark.png')} alt="" width={34} height={28} />SWIFT</Link>
+        <Link href="/en/" className="swift-error-brand"><Brand height={30} /></Link>
         <main className="swift-error-content">
           <span className="swift-eyebrow"><Compass size={15} /> A DIFFERENT PATH</span>
           <span className="swift-error-code" aria-hidden="true">404</span>

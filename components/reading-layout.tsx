@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { BookOpen, Newspaper, Monitor, Network, PanelLeft } from 'lucide-react';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { DocsLayout, useDocsLayout } from 'fumadocs-ui/layouts/docs';
-import type { Root } from 'fumadocs-core/page-tree';
+import { flattenTree, type Root } from 'fumadocs-core/page-tree';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { baseOptions } from '@/lib/layout.shared';
 import { SiteHeader } from './site-header';
@@ -39,10 +39,12 @@ export function ReadingLayout({ section, lang, tree, version, banner, children }
   const Icon = meta.icon;
   const label = lang === 'zh' ? meta.zh : meta.en;
   const root = `/${lang}/${section}${section === 'docs' ? `/${version}` : ''}/`;
+  // Blog / webui / services have no index page: their entry is the first page of the tree.
+  const entry = section === 'docs' ? root : flattenTree(tree.children)[0]?.url ?? root;
   return (
     <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }} className="swift-reading-layout">
       <DocsLayout tree={tree}
-        nav={{ title: <span className="swift-sidebar-title"><Icon size={17} />{label}</span>, url: root }}
+        nav={{ title: <span className="swift-sidebar-title"><Icon size={17} />{label}</span>, url: entry }}
         sidebar={{ banner }}
         themeSwitch={{ enabled: false }} i18n={false}
         slots={{ header: ReadingToolbar }}

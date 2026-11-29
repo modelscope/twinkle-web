@@ -9,7 +9,14 @@ export const site = {
   },
   discord: 'https://discord.gg/yeN59wxjwe',
   modelscope: 'https://modelscope.cn',
-  // Assets copied from the ms-swift repo by scripts/prepare-content.mjs.
+  // First page of each section (docs/v5/source_zh/<section>/meta.json order); the
+  // sections have no index page, so every entry link goes straight to this page.
+  sections: {
+    blog: { entry: 'offline-distillation' },
+    webui: { entry: 'quick-start' },
+    services: { entry: 'modelscope' },
+  },
+  // Assets copied from the ms-swift repo by scripts/prepare-content.py.
   wechatQr: '/images/wechat.png',
   discordQr: '/images/discord_qr.jpg',
 } as const;

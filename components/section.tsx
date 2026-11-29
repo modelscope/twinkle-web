@@ -5,8 +5,7 @@ import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/components/mdx';
 import { sectionPage, sectionTree, type blogSource as BlogSource } from '@/lib/source';
 import { editOptionsFromUrl } from '@/lib/edit-url';
-import { findNeighbour, flattenTree } from 'fumadocs-core/page-tree';
-import { Card, Cards } from 'fumadocs-ui/components/card';
+import { findNeighbour } from 'fumadocs-core/page-tree';
 import type { SectionKind } from './reading-layout';
 
 // All section collections share the same defineDocs schema, so one concrete
@@ -15,8 +14,8 @@ type Source = typeof BlogSource;
 type Params = { lang: string; slug?: string[] };
 
 // Shared renderer for the blog / webui / services sections: the docs reading
-// layout without the version dimension. The section index page lists its pages
-// as cards above the index text, the way the docs section does.
+// layout without the version dimension. Sections have no index page: the nav and
+// the sidebar title link to the first page of the section tree.
 export async function SectionPage({ source, section, params }: {
   source: Source; section: Exclude<SectionKind, 'docs'>; params: Promise<Params>;
 }) {
@@ -24,12 +23,6 @@ export async function SectionPage({ source, section, params }: {
   const page = sectionPage(source, slug, lang);
   if (!page) notFound();
   const tree = sectionTree(source, lang);
-  const treeLang = tree === source.getPageTree(lang) ? lang : 'zh';
-  const entries = !slug?.length ? flattenTree(tree.children).flatMap((node) => {
-    const child = source.getPageByUrl(node.url, treeLang);
-    if (!child || !child.slugs.length) return [];
-    return [{ title: child.data.title, description: child.data.description, url: `/${lang}/${section}/${child.slugs.join('/')}` }];
-  }) : [];
   const MDX = page.data.body;
   const editUrl = (page.data as { editUrl?: string }).editUrl;
 
@@ -40,13 +33,6 @@ export async function SectionPage({ source, section, params }: {
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
-        {entries.length > 0 && (
-          <Cards>
-            {entries.map((entry) => (
-              <Card key={entry.url} title={entry.title} description={entry.description} href={entry.url} />
-            ))}
-          </Cards>
-        )}
         <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
       </DocsBody>
     </DocsPage>

@@ -560,6 +560,11 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 
 .swift-error-body { min-height: 100dvh; position: relative; overflow-x: clip; }
 .swift-error-brand { display: inline-flex; align-items: center; gap: 10px; margin: 28px 36px; font-size: 20px; font-weight: 700; position: relative; z-index: 1; }
+.swift-logo { display: inline-flex; align-items: center; flex: none; }
+.swift-logo img { display: block; height: 100%; width: auto; }
+.swift-logo .swift-logo-dark { display: none; }
+.dark .swift-logo .swift-logo-light { display: none; }
+.dark .swift-logo .swift-logo-dark { display: block; }
 .swift-error-content { min-height: 75dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 36px 24px; text-align: center; position: relative; z-index: 1; }
 .swift-error-code { font-size: clamp(100px,18vw,190px); font-weight: 780; letter-spacing: -.08em; line-height: 1; margin: 20px 0; background: linear-gradient(120deg,#8daee3,#9983d4); background-clip: text; color: transparent; }
 .swift-error-content h1 { font-size: clamp(28px,4vw,46px); letter-spacing: -.045em; font-weight: 680; line-height: 1.2; }

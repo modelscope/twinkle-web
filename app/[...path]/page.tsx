@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Favicon } from '@/components/brand';
 import migration from '@/migration-map.json';
 
 // Static compatibility pages for the old Hugo site URLs. GitHub Pages cannot
@@ -21,6 +22,7 @@ export default async function CompatPage({ params }: { params: Promise<{ path: s
   return (
     <html lang="en">
       <head>
+        <Favicon />
         <meta httpEquiv="refresh" content={`0; url=${base}${en}`} />
         <title>This page has moved</title>
       </head>

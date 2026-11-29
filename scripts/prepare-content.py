@@ -299,16 +299,11 @@ class Publisher:
 
     def run(self):
         self.published = {(s, p) for s in SECTIONS for p in self.release[s]}
-        # Clean previous output; content/blog also hosts hand-written drafts that stay.
+        # Clean previous output; every section is regenerated from docs/v5.
         shutil.rmtree(DOCS_OUT, ignore_errors=True)
         DOCS_OUT.mkdir(parents=True)
-        for section in ("webui", "services"):
+        for section in ("webui", "services", "blog"):
             shutil.rmtree(SECTIONS[section][1], ignore_errors=True)
-        for page in self.release["blog"]:
-            for suffix in ("", ".zh"):
-                path = SECTIONS["blog"][1] / (page + suffix + ".mdx")
-                path.unlink(missing_ok=True)
-        (SECTIONS["blog"][1] / "meta.json").unlink(missing_ok=True)
         for section, pages in self.release.items():
             if section in ("version", "twinkle"):
                 continue
@@ -770,12 +765,21 @@ def copy_assets(swift: Path):
         if not src.exists():
             fail(f"asset missing: {src}")
         shutil.copy2(src, dest / name)
-    mark = swift / "web-ui-v5" / "webui" / "public" / "swift-logo.png"
-    if mark.exists():
-        shutil.copy2(mark, dest / "swift-mark.png")
-    else:
-        print("[prepare-content] WARN swift-logo.png not found; nav mark falls back to banner")
-        shutil.copy2(swift / "asset" / "banner.png", dest / "swift-mark.png")
+    # Brand: the v5 logo set under asset/logo (see asset/logo/MANIFEST.txt). The
+    # horizontal lockup is the preferred form; the white variant serves dark mode.
+    logo = swift / "asset" / "logo"
+    for src, target in (
+        (logo / "svg" / "ms-swift-horizontal.svg", dest / "logo.svg"),
+        (logo / "svg" / "ms-swift-horizontal-white.svg", dest / "logo-white.svg"),
+    ):
+        if not src.exists():
+            fail(f"asset missing: {src}")
+        shutil.copy2(src, target)
+    for name in ("favicon.ico", "favicon.svg", "apple-touch-icon.png"):
+        src = logo / "web-icons" / name
+        if not src.exists():
+            fail(f"asset missing: {src}")
+        shutil.copy2(src, WEB_ROOT / "public" / name)
     for shot in ("web-ui.jpg", "web-ui-en.jpg"):
         src = swift / "docs" / "resources" / shot
         if src.exists():

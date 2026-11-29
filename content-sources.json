@@ -12,13 +12,9 @@
       "platforms/amd-support", "platforms/npu-support", "platforms/metax-support", "platforms/musa-support"
     ],
     "twinkle": [],
-    "blog": ["index", "offline-distillation", "online-rl", "agentic"],
-    "webui": ["index", "quick-start", "features", "benchmarks"],
-    "services": [
-      "index",
-      "tinker",
-      "modelscope"
-    ]
+    "blog": ["offline-distillation", "online-rl", "agentic"],
+    "webui": ["quick-start", "features", "benchmarks"],
+    "services": ["modelscope", "tinker"]
   },
   "sources": {
     "swift": {

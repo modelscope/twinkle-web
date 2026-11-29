@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Favicon } from '@/components/brand';
 
 // Static entry point: GitHub Pages has no server-side redirects, so the root
 // page is a real HTML page that forwards to the default locale (English).
@@ -6,6 +7,7 @@ export default function RootPage() {
   return (
     <html lang="en">
       <head>
+        <Favicon />
         <meta httpEquiv="refresh" content={`0; url=${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/en/`} />
         <title>SWIFT</title>
       </head>

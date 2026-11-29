@@ -107,7 +107,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
     { kind: 'tools', icon: Wrench, label: 'THE COMPLETE TOOLCHAIN', title: zh ? '全功能工具箱' : 'Complete toolchain',
       body: zh ? 'EvalScope 评测，量化，推理与部署命令，配合可组合的 twinkle 组件，覆盖从实验到应用的完整流程。'
         : 'Evaluation with EvalScope, quantization, inference and deployment commands, with composable twinkle components covering the full workflow.',
-      href: `/${lang}/services/`, tags: ['EvalScope', 'vLLM', 'SGLang', 'Quantization'] },
+      href: `/${lang}/services/${site.sections.services.entry}/`, tags: ['EvalScope', 'vLLM', 'SGLang', 'Quantization'] },
   ];
 
   return (
@@ -119,7 +119,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="swift-hero-content swift-container">
           <div className="swift-hero-badge"><span className="swift-live-dot" /> SWIFT 5 <span className="swift-badge-separator">/</span> BUILT ON TWINKLE</div>
           <h1 id="hero-heading" className="swift-hero-title">
-            {zh ? 'SWIFT 训练体系' : 'The SWIFT training stack'}
+            {zh ? 'SWIFT' : 'The SWIFT training stack'}
           </h1>
           <p className="swift-hero-description">
             {zh ? 'Day0 支持新模型的一站式大模型训练框架，全量训练工具开箱即用。' : 'An all-in-one large-model training framework with day-0 support for new models and a complete training toolchain out of the box.'}
@@ -128,7 +128,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <Link href={`${docs}get-started/quick-start/`} className="swift-button swift-button-primary">
               {zh ? '快速开始' : 'Quick start'}<ArrowRight size={17} />
             </Link>
-            <Link href={`/${lang}/webui/`} className="swift-button swift-button-glass"><Monitor size={17} />{zh ? 'TrainBench' : 'TrainBench'}</Link>
+            <Link href={`/${lang}/webui/${site.sections.webui.entry}/`} className="swift-button swift-button-glass"><Monitor size={17} />{zh ? 'TrainBench' : 'TrainBench'}</Link>
             <a href={site.repos.swift} className="swift-hero-github" target="_blank" rel="noreferrer"><Github size={17} /> GitHub <ArrowRight size={14} /></a>
           </div>
           <InstallPanel zh={zh} />
