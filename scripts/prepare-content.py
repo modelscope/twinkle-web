@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -270,8 +271,14 @@ class Publisher:
             # Source pages use standard markdown image syntax with a path relative to the mdx
             # file, so IDE markdown previews render them. The site serves the same files from
             # public/images/v5 (copy_assets); rewrite to the site component here.
+            # 动图更新后使用内容指纹，避免浏览器继续显示同名文件的旧缓存。
             text = DIAGRAM_RE.sub(
-                lambda m: f'<ArchitectureDiagram src="/images/v5/{m.group(2)}" alt="{m.group(1)}" />', text
+                lambda m: (
+                    f'<ArchitectureDiagram src="/images/v5/{m.group(2)}'
+                    + (f'?v={sha256((self.swift / "docs/v5/assets" / m.group(2)).read_bytes()).hexdigest()[:12]}'
+                       if m.group(2).endswith('.gif') else '')
+                    + f'" alt="{m.group(1)}" />'
+                ), text
             )
             text = self.rewrite_links(text, section, page, lang)
             if (section, page) == ("docs", "get-started/models-and-datasets"):
@@ -850,7 +857,10 @@ def site_data(swift: Path, roots):
         count += len(re.findall(r"^@register_model\b", py.read_text(), re.M))
     # The home page quotes the number of listed models (the catalog table), not the loader count.
     models = len(json.loads((WEB_ROOT / "content" / "catalog.json").read_text())["models"])
-    data = {"modelLoaderCount": count, "modelCount": models, "commits": {name: git_head(root) for name, root in roots.items()}}
+    agentic_flow = swift / "docs/v5/assets/agentic-rollout-flow.zh.gif"
+    data = {"modelLoaderCount": count, "modelCount": models,
+            "agenticFlowImage": f"/images/v5/{agentic_flow.name}?v={sha256(agentic_flow.read_bytes()).hexdigest()[:12]}",
+            "commits": {name: git_head(root) for name, root in roots.items()}}
     (WEB_ROOT / "content" / "site-data.json").write_text(json.dumps(data, indent=2))
     print(f"[prepare-content] site-data: {count} registered model loaders, {models} listed models")
 
@@ -886,11 +896,13 @@ def copy_assets(swift: Path):
     diagrams.mkdir(parents=True, exist_ok=True)
     # Every svg under docs/v5/assets is a site diagram; pages reference them via
     # ../../assets/<name> (rewritten to /images/v5/<name> in Publisher.publish_page).
+    # Animated gifs (dataflow walkthroughs) ride the same path.
     assets = swift / "docs/v5/assets"
     copied = 0
-    for src in sorted(assets.glob("*.svg")):
-        shutil.copy2(src, diagrams / src.name)
-        copied += 1
+    for pattern in ("*.svg", "*.gif"):
+        for src in sorted(assets.glob(pattern)):
+            shutil.copy2(src, diagrams / src.name)
+            copied += 1
     if not copied:
         fail(f"no architecture diagrams under {assets}")
     print(f"[prepare-content] assets copied ({copied} diagrams)")

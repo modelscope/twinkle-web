@@ -258,6 +258,11 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-workbench-tags span::before { content: '·'; color: var(--inv-soft-3); margin-right: 6px; }
 .swift-workbench-preview { min-width: 0; width: 100%; align-self: center; z-index: 1; border: 1px solid var(--inv-preview-border); border-radius: 12px 0 0 12px; overflow: hidden; transform: perspective(1200px) rotateY(-6deg); box-shadow: -10px 20px 60px var(--inv-shadow); background: var(--inv-preview-bg); }
 .swift-workbench-preview img { display: block; width: 100%; height: auto; }
+/* 异步 RL 左图右文，预览向工作台的相反方向倾斜。 */
+.swift-async-card { grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr); padding: 32px; }
+.swift-async-card .swift-workbench-preview { transform: perspective(1200px) rotateY(6deg); border-radius: 12px; box-shadow: 10px 20px 60px var(--inv-shadow); }
+.swift-async-card .swift-workbench-copy { align-self: center; }
+.swift-async-card .swift-workbench-copy > p { font-size: 13px; }
 .swift-window-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 9px; color: var(--inv-code-muted); }
 .swift-window-tag { font-size: 7px; letter-spacing: .1em; }
 .swift-performance { padding-block: 20px 64px; }
@@ -329,6 +334,8 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
   .swift-workbench-copy { text-align: center; }
   .swift-workbench-tags { justify-content: center; }
   .swift-workbench-preview { transform: none; border-radius: 10px 10px 0 0; }
+  .swift-async-card { padding-bottom: 30px; }
+  .swift-async-card .swift-workbench-preview { transform: none; }
   .swift-performance-card { flex-wrap: wrap; padding: 24px; gap: 18px; }
   .swift-performance-card .swift-button { margin-left: 70px; }
   .swift-footer { flex-wrap: wrap; justify-content: center; text-align: center; gap: 12px; }

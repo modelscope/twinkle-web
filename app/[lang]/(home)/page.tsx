@@ -187,6 +187,25 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </Reveal>
       </section>
 
+      <section className="swift-workbench swift-container" aria-labelledby="async-rl-heading">
+        <Reveal className="swift-workbench-card swift-async-card">
+          <div className="swift-workbench-preview">
+            <div className="swift-window-bar"><span className="swift-terminal-dots" aria-hidden="true"><i /><i /><i /></span><span>Agentic RL</span><span className="swift-window-tag">ASYNC DATAFLOW</span></div>
+            <img src={asset(siteData.agenticFlowImage)}
+              alt={zh ? '异步 RL 数据流：多样本并发、就绪队列与训推重叠，标注 driver、actor 和远端训练服务' : 'Asynchronous RL dataflow: concurrent samples, a ready queue and overlapping sampling and training, with driver, actor and remote-service labels'}
+              width={1440} height={900} loading="lazy" decoding="async" />
+          </div>
+          <div className="swift-workbench-copy">
+            <span className="swift-eyebrow"><Network size={15} /> ASYNCHRONOUS RL</span>
+            <h2 id="async-rl-heading">{zh ? '效率优先的异步 RL 设计' : 'Efficiency-first asynchronous RL'}</h2>
+            <p>{zh ? 'StreamingDriver 按样本独立调度，完成评分的组进入就绪队列，采样与上一批训练重叠。通过有界窗口与策略版本约束控制数据新鲜度，减少等待；同一套组件支持 Ray 与远端训练服务。'
+              : 'StreamingDriver schedules samples independently, queues fully scored groups and overlaps sampling with training on the previous batch. A bounded window and policy-version limits control data freshness and reduce waiting; the same components support Ray and a remote training service.'}</p>
+            <div className="swift-workbench-tags"><span>StreamingDriver</span><span>Agentic</span><span>Ray / 远端训练服务</span></div>
+            <Link href={`${docs}algorithms/agentic/`} className="swift-button swift-button-primary">{zh ? '查看异步 RL 设计' : 'Explore asynchronous RL'}<ArrowRight size={16} /></Link>
+          </div>
+        </Reveal>
+      </section>
+
       <section className="swift-performance swift-container">
         <Reveal className="swift-performance-card">
           <span className="swift-performance-icon"><GitBranch size={22} /></span>
