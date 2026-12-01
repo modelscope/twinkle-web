@@ -1,17 +1,18 @@
 import { asset } from '@/lib/site';
 
-// Brand assets come from ms-swift asset/logo (copied by scripts/prepare-content.py):
-// the horizontal lockup for light backgrounds plus the white variant for dark mode.
-// Both are rendered and toggled through CSS because an <img> cannot recolour an svg.
+// Brand: the mark from ms-swift asset/logo (the horizontal lockup copied by
+// scripts/prepare-content.py, cropped to its 256px icon in logo-mark*.svg) followed by the
+// "MS-SWIFT" wordmark set in the site font, so the brand name stays consistent with the copy.
+// Mark variants are toggled through CSS because an <img> cannot recolour an svg.
 
 export function Brand({ height = 28, className = '' }: { height?: number; className?: string }) {
-  const width = Math.round(height * 2.5);
   return (
     <span className={`swift-logo ${className}`} style={{ height }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={asset('/images/logo.svg')} alt="ms-swift" width={width} height={height} className="swift-logo-light" />
+      <img src={asset('/images/logo-mark.svg')} alt="" width={height} height={height} className="swift-logo-light" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={asset('/images/logo-white.svg')} alt="ms-swift" width={width} height={height} className="swift-logo-dark" />
+      <img src={asset('/images/logo-mark-white.svg')} alt="" width={height} height={height} className="swift-logo-dark" />
+      <span className="swift-logo-word">MS-SWIFT</span>
     </span>
   );
 }

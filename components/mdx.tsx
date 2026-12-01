@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ComponentType } from 'react';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
+import { Tab, Tabs, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
 import { Callout } from 'fumadocs-ui/components/callout';
 import { Step, Steps } from 'fumadocs-ui/components/steps';
 import { Card, Cards } from 'fumadocs-ui/components/card';
@@ -9,6 +9,7 @@ import { PerfReport, type PerfData } from './perf-report';
 import { DatasetCatalog, ModelCatalog } from './catalog';
 import { CliParams, CliReference, CliSearch } from './cli-reference';
 import { DeviationChart, RewardTrajectory, SpeedChart } from './perf-charts';
+import { CommandBoard } from './scaffolds';
 import perf from '@/content/perf.json';
 
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -35,6 +36,8 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     ...defaultMdxComponents,
     Tab,
     Tabs,
+    TabsList,
+    TabsTrigger,
     Callout,
     Step,
     Steps,
@@ -44,6 +47,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     ArchitectureDiagram,
     ModelCatalog,
     DatasetCatalog,
+    CommandBoard,
     CliReference,
     CliSearch,
     CliParams,

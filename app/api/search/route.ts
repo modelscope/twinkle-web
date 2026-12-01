@@ -1,5 +1,5 @@
 import { createFromSource } from 'fumadocs-core/search/server';
-import { allSources, blogSource } from '@/lib/source';
+import { allSources, webuiSource } from '@/lib/source';
 
 // Statically exported search index: `revalidate = false` + staticGET emits a
 // JSON artifact at build time; queries run in the browser (GitHub Pages has
@@ -9,7 +9,7 @@ export const revalidate = false;
 // One merged view over all collections: every page keeps the URL assigned by
 // its own loader, so search results link to the correct section/version.
 const merged = {
-  ...blogSource,
+  ...webuiSource,
   getPages: (locale?: string) => allSources.flatMap((s) => s.getPages(locale)),
 };
 

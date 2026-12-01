@@ -3,9 +3,10 @@
   "release": {
     "version": "5.0.0.dev",
     "docs": [
-      "index", "get-started/index", "interfaces/index", "platforms/index",
-      "get-started/quick-start", "get-started/installation", "get-started/docker",
+      "interfaces/index", "platforms/index",
+      "get-started/quick-start", "get-started/scaffolds", "get-started/installation", "get-started/docker",
       "get-started/models-and-datasets", "get-started/migration",
+      "algorithms/offline-distillation", "algorithms/online-rl", "algorithms/agentic",
       "interfaces/cli", "interfaces/custom-dataset", "interfaces/template",
       "interfaces/plugins", "interfaces/mp-separation", "interfaces/server-client",
       "performance",

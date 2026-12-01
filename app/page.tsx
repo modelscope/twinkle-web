@@ -9,11 +9,11 @@ export default function RootPage() {
       <head>
         <Favicon />
         <meta httpEquiv="refresh" content={`0; url=${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/en/`} />
-        <title>SWIFT</title>
+        <title>MS-SWIFT</title>
       </head>
       <body className="swift-error-body swift-surface-page">
         <main className="swift-error-content">
-          <span className="swift-eyebrow">SWIFT × TWINKLE</span>
+          <span className="swift-eyebrow">MS-SWIFT × TWINKLE</span>
           <h1>Your code. Any scale.</h1>
           <div className="swift-hero-actions">
             <Link href="/en/" className="swift-button swift-button-primary">Continue in English</Link>

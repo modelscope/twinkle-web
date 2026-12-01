@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { Brand, Favicon } from '@/components/brand';
 import { ArrowRight, Compass } from 'lucide-react';
 import { LATEST_VERSION } from '@/lib/versions';
+import { site } from '@/lib/site';
 
 export default function NotFound() {
   return (
     <html lang="en">
       <head>
         <Favicon />
-        <title>404 · ms-swift</title>
+        <title>404 · MS-SWIFT</title>
       </head>
       <body className="swift-error-body swift-surface-page">
         <div className="swift-soft-beams" aria-hidden="true"><i /><i /><i /></div>
@@ -20,9 +21,9 @@ export default function NotFound() {
           <p>The page may have moved. Explore the documentation, or start again from the home page.</p>
           <div className="swift-hero-actions">
             <Link href="/en/" className="swift-button swift-button-primary">Back home<ArrowRight size={16} /></Link>
-            <Link href={`/en/docs/${LATEST_VERSION}/`} className="swift-button swift-button-outline">Documentation</Link>
+            <Link href={`/en/docs/${LATEST_VERSION}/${site.sections.docs.entry}/`} className="swift-button swift-button-outline">Documentation</Link>
           </div>
-          <div className="swift-error-languages"><Link href="/zh/">中文首页</Link><span>·</span><Link href={`/zh/docs/${LATEST_VERSION}/`}>中文文档</Link></div>
+          <div className="swift-error-languages"><Link href="/zh/">中文首页</Link><span>·</span><Link href={`/zh/docs/${LATEST_VERSION}/${site.sections.docs.entry}/`}>中文文档</Link></div>
         </main>
       </body>
     </html>

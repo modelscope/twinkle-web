@@ -43,7 +43,8 @@ export const servicesSource = loader({
 });
 
 /** All searchable sources (docs of every version + other sections). */
-export const allSources = [...docVersions.map((v) => v.source), blogSource, webuiSource, servicesSource];
+// The blog section is closed for now: its pages stay out of the search index until it reopens.
+export const allSources = [...docVersions.map((v) => v.source), webuiSource, servicesSource];
 
 // Pages are authored in zh first; en translations follow at release time. Until
 // then an en reader gets the zh page (and the zh page tree) instead of a 404.

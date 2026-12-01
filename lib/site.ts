@@ -1,6 +1,6 @@
 // Single source of site-wide facts shared by layouts, home page and scripts.
 export const site = {
-  name: 'SWIFT',
+  name: 'MS-SWIFT',
   siteUrl: 'https://modelscope.github.io/twinkle-web',
   repos: {
     swift: 'https://github.com/modelscope/ms-swift',
@@ -9,12 +9,17 @@ export const site = {
   },
   discord: 'https://discord.gg/yeN59wxjwe',
   modelscope: 'https://modelscope.cn',
-  // First page of each section (docs/v5/source_zh/<section>/meta.json order); the
+  // First page of each section (docs/v5/source_zh/<section>/meta.json order); these
   // sections have no index page, so every entry link goes straight to this page.
   sections: {
-    blog: { entry: 'offline-distillation' },
+    docs: { entry: 'get-started/quick-start' },
     webui: { entry: 'quick-start' },
     services: { entry: 'modelscope' },
+  },
+  // TrainBench online demos offered from the header dropdown; null = link not published yet.
+  trainbench: {
+    hfSpace: null as string | null,
+    studio: null as string | null,
   },
   // Assets copied from the ms-swift repo by scripts/prepare-content.py.
   wechatQr: '/images/wechat.png',

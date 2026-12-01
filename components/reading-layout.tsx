@@ -7,12 +7,13 @@ import { DocsLayout, useDocsLayout } from 'fumadocs-ui/layouts/docs';
 import { flattenTree, type Root } from 'fumadocs-core/page-tree';
 import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { baseOptions } from '@/lib/layout.shared';
+import { site } from '@/lib/site';
 import { SiteHeader } from './site-header';
 
 export type SectionKind = 'docs' | 'blog' | 'webui' | 'services';
 const titles = {
   docs: { en: 'Documentation', zh: '文档', icon: BookOpen },
-  blog: { en: 'Engineering notes', zh: '技术博客', icon: Newspaper },
+  blog: { en: 'Blogs', zh: '技术博客', icon: Newspaper },
   webui: { en: 'TrainBench', zh: 'TrainBench', icon: Monitor },
   services: { en: 'Services', zh: '服务化', icon: Network },
 };
@@ -26,7 +27,7 @@ function ReadingToolbar() {
         <PanelLeft size={17} aria-hidden="true" />
         <span>{locale === 'zh' ? '目录导航' : 'Browse pages'}</span>
       </slots.sidebar.trigger>
-      <span className="swift-reader-toolbar-note">SWIFT × TWINKLE</span>
+      <span className="swift-reader-toolbar-note">MS-SWIFT × TWINKLE</span>
     </div>
   );
 }
@@ -39,8 +40,8 @@ export function ReadingLayout({ section, lang, tree, version, banner, children }
   const Icon = meta.icon;
   const label = lang === 'zh' ? meta.zh : meta.en;
   const root = `/${lang}/${section}${section === 'docs' ? `/${version}` : ''}/`;
-  // Blog / webui / services have no index page: their entry is the first page of the tree.
-  const entry = section === 'docs' ? root : flattenTree(tree.children)[0]?.url ?? root;
+  // Webui / services have no index page: their entry is the first page of the tree; blog opens its landing.
+  const entry = section === 'docs' ? `${root}${site.sections.docs.entry}/` : section === 'blog' ? root : flattenTree(tree.children)[0]?.url ?? root;
   return (
     <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }} className="swift-reading-layout">
       <DocsLayout tree={tree}

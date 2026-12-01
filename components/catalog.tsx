@@ -6,7 +6,7 @@ import { ExternalLink, Search, X } from 'lucide-react';
 import catalog from '@/content/catalog.json';
 
 type Model = {
-  id: string; ms: string | null; type: string; template: string; requires: string[];
+  id: string; ms: string | null; type: string; template: string; task_type: string; requires: string[];
   megatron: boolean; tags: string[]; hf: string | null; group: 'llm' | 'multimodal';
 };
 type Dataset = { id: string; ms: string | null; subset: string; size: string; tokens: string; tags: string[]; hf: string | null };
@@ -53,14 +53,14 @@ const MAX_TAG_CHIPS = 16;
 
 const copy = {
   zh: {
-    searchModel: '搜索模型 ID，model_type，模板或 tag', searchDataset: '搜索数据集 ID，子数据集或 tag',
-    all: '全部', llm: '大语言模型', multimodal: '多模态大模型', megatronOnly: '仅 Megatron', series: '个模型系列',
+    searchModel: '搜索模型 ID，model_type，模板，任务类型或 tag', searchDataset: '搜索数据集 ID，子数据集或 tag',
+    all: '全部', llm: '大语言模型', multimodal: '多模态大模型', megatronOnly: '仅 Megatron', series: '个模型系列', taskType: '任务类型',
     megatronSupported: '个支持 Megatron', shown: '显示', of: '/', models: '个模型', datasets: '个数据集',
     more: '显示更多', empty: '没有匹配的条目，请调整关键词或过滤条件。', size: '条'
   },
   en: {
-    searchModel: 'Search model ID, model_type, template or tag', searchDataset: 'Search dataset ID, subset or tag',
-    all: 'All', llm: 'Large language models', multimodal: 'Multimodal models', megatronOnly: 'Megatron only', series: 'model series',
+    searchModel: 'Search model ID, model_type, template, task type or tag', searchDataset: 'Search dataset ID, subset or tag',
+    all: 'All', llm: 'Large language models', multimodal: 'Multimodal models', megatronOnly: 'Megatron only', series: 'model series', taskType: 'Task type',
     megatronSupported: 'support Megatron', shown: 'Showing', of: 'of', models: 'models', datasets: 'datasets',
     more: 'Show more', empty: 'No entries match the query or filters.', size: 'rows'
   },
@@ -142,9 +142,16 @@ export function ModelCatalog() {
   const models = catalog.models as Model[];
   const [group, setGroup] = useState<'all' | 'llm' | 'multimodal'>('all');
   const [megatronOnly, setMegatronOnly] = useState(false);
-  const scoped = useMemo(() => models.filter((m) => (group === 'all' || m.group === group) && (!megatronOnly || m.megatron)), [models, group, megatronOnly]);
+  // Task type filters by the model family's pinned head (the docs table's Task Type column).
+  const [task, setTask] = useState<string | null>(null);
+  const taskCounts = useMemo(() => {
+    const order: string[] = [];
+    models.forEach((m) => { if (!order.includes(m.task_type)) order.push(m.task_type); });
+    return order.map((tt) => [tt, models.filter((m) => m.task_type === tt).length] as [string, number]);
+  }, [models]);
+  const scoped = useMemo(() => models.filter((m) => (group === 'all' || m.group === group) && (!megatronOnly || m.megatron) && (!task || m.task_type === task)), [models, group, megatronOnly, task]);
   const { query, setQuery, tags, setTags, limit, setLimit, filtered, tagCounts } = useCatalog(
-    scoped, (m) => [m.id, m.type, m.template, ...m.tags, ...m.requires].join(' ').toLowerCase(),
+    scoped, (m) => [m.id, m.type, m.template, m.task_type, ...m.tags, ...m.requires].join(' ').toLowerCase(),
   );
   const series = useMemo(() => new Set(scoped.map((m) => m.type)).size, [scoped]);
   const megatron = scoped.filter((m) => m.megatron).length;
@@ -168,6 +175,12 @@ export function ModelCatalog() {
           {t.megatronOnly}
         </label>
       </div>
+      <div className="swift-catalog-tags">
+        <span className="swift-catalog-tags-label">{t.taskType}</span>
+        {taskCounts.map(([tt, n]) => (
+          <Chip key={tt} active={task === tt} onClick={() => { setTask(task === tt ? null : tt); reset(); }}>{tt}<span>{n}</span></Chip>
+        ))}
+      </div>
       <Tags counts={tagCounts} selected={tags} onToggle={(tag) => { setTags((s) => s.includes(tag) ? s.filter((x) => x !== tag) : [...s, tag]); reset(); }} />
       <div className="swift-catalog-summary">
         {t.shown} <b>{filtered.length}</b> {t.of} {scoped.length} {t.models}
@@ -181,6 +194,7 @@ export function ModelCatalog() {
               <div className="swift-catalog-chips">
                 <span className="swift-catalog-type">{m.type}</span>
                 <span className="swift-catalog-template">{m.template}</span>
+                <span className="swift-catalog-task" data-task={m.task_type}>{m.task_type}</span>
                 {m.megatron && <span className="swift-catalog-ok">Megatron</span>}
               </div>
               {m.requires.length > 0 && <div className="swift-catalog-requires">{m.requires.join(', ')}</div>}

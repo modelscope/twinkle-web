@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { findNeighbour } from 'fumadocs-core/page-tree';
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/page';
+import { DocsBody, DocsPage, DocsTitle } from 'fumadocs-ui/page';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/components/mdx';
 import { versionById, docVersions } from '@/lib/source';
@@ -31,7 +31,6 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     >
       <div className="swift-reading-meta"><span>DOCUMENTATION</span><span>{v.label}</span></div>
       <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX components={getMDXComponents({ a: createRelativeLink(v.source, page) })} />
       </DocsBody>

@@ -6,8 +6,9 @@ Outputs (all regenerated on every run, never hand-edited):
   content/{blog,webui,services}/**  the other site sections, same source tree
   content/catalog.json       model / dataset registry parsed from the models page
   content/cli-params.json    parameter entries parsed from the cli page
+  content/scaffolds.json     command / variant / template entries parsed from the scaffolds page
   content/news.json           first News item of each README
-  content/site-data.json      model registry count + source commits
+  content/site-data.json      model registry / listed-model counts + source commits
   content/perf.json           validated perf snapshot or {status: pending}
   public/images/**            community/brand assets from ms-swift asset/
 
@@ -69,8 +70,8 @@ def resolve_sources():
         env = {"swift": "SWIFT_REPO_DIR", "twinkle": "TWINKLE_REPO_DIR", "regression": "REGRESSION_DIR"}[name]
         candidates = [os.environ.get(env), WEB_ROOT / ".sources" / name]
         if name == "swift":
-            # twinkle-web is nested inside the ms-swift checkout
-            candidates.append(WEB_ROOT.parent)
+            # twinkle-web either sits inside the ms-swift checkout or next to it (sibling layout)
+            candidates += [WEB_ROOT.parent, WEB_ROOT.parent / "ms-swift"]
         else:
             sibling = {"twinkle": "twinkle", "regression": "swift5-regression-exps"}[name]
             candidates += [WEB_ROOT.parent / sibling, WEB_ROOT.parent / name]
@@ -211,6 +212,7 @@ class Publisher:
         self.release = release
         self.catalog = None
         self.cli_params = {"zh": [], "en": []}
+        self.scaffolds = None
         self.perf_page = None
         self.counts = {}
 
@@ -273,7 +275,9 @@ class Publisher:
             )
             text = self.rewrite_links(text, section, page, lang)
             if (section, page) == ("docs", "get-started/models-and-datasets"):
-                text = self.transform_catalog(text)
+                text = self.transform_catalog(text, lang)
+            if (section, page) == ("docs", "get-started/scaffolds"):
+                text = self.transform_scaffolds(text)
             if (section, page) == ("docs", "interfaces/cli"):
                 text = self.transform_cli(text, lang, section, page)
             if (section, page) == ("docs", "performance"):
@@ -316,6 +320,9 @@ class Publisher:
         (WEB_ROOT / "content" / "catalog.json").write_text(json.dumps(self.catalog, ensure_ascii=False))
         cli = {lang: groups for lang, groups in self.cli_params.items() if groups}
         (WEB_ROOT / "content" / "cli-params.json").write_text(json.dumps(cli, ensure_ascii=False))
+        if self.scaffolds is not None:
+            (WEB_ROOT / "content" / "scaffolds.json").write_text(json.dumps(self.scaffolds, ensure_ascii=False))
+            print(f"[prepare-content] scaffolds: {len(self.scaffolds)} commands")
         if self.perf_page:
             (WEB_ROOT / "content" / "perf-page.json").write_text(json.dumps(self.perf_page, ensure_ascii=False))
             print(f"[prepare-content] perf page charts: {len(self.perf_page['speed'])} speed rows, "
@@ -329,7 +336,7 @@ class Publisher:
     AUTO_BLOCK = r"\{\/\* BEGIN AUTO-GENERATED: %s \*\/\}(.*?)\{\/\* END AUTO-GENERATED: %s \*\/\}"
     CELL_LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 
-    def transform_catalog(self, text: str) -> str:
+    def transform_catalog(self, text: str, lang: str) -> str:
         if self.catalog is None:
             self.catalog = {"models": self.parse_table("models"), "datasets": self.parse_table("datasets")}
         for kind, tag in (("models", "ModelCatalog"), ("datasets", "DatasetCatalog")):
@@ -341,41 +348,130 @@ class Publisher:
             last = max(i for i, l in enumerate(lines) if l.startswith("|"))
             lines[first : last + 1] = [f"<{tag} />"]
             text = text[: m.start(1)] + "\n".join(lines) + text[m.end(1) :]
-        return text
+        # The two catalogs are one tabbed surface, placed where the dataset list used to sit (after
+        # both prose sections): the model list is the first tab, the dataset list the second. The
+        # legends stay inside their own tab; the AUTO-GENERATED markers go with the blocks.
+        models_label, datasets_label = ("模型", "数据集") if lang == "zh" else ("Models", "Datasets")
+        blocks = {kind: re.search(self.AUTO_BLOCK % (kind, kind), text, re.S) for kind in ("models", "datasets")}
+        models = blocks["models"].group(1).strip("\n")
+        datasets = blocks["datasets"].group(1).strip("\n")
+        text = text[: blocks["models"].start()] + text[blocks["models"].end() :]
+        m = re.search(self.AUTO_BLOCK % ("datasets", "datasets"), text, re.S)
+        tabs = (
+            '<Tabs defaultValue="models" className="swift-catalog-tabs">\n\n'
+            f'<TabsList>\n<TabsTrigger value="models">{models_label}</TabsTrigger>\n'
+            f'<TabsTrigger value="datasets">{datasets_label}</TabsTrigger>\n</TabsList>\n\n'
+            f'<Tab value="models">\n\n{models}\n\n</Tab>\n\n'
+            f'<Tab value="datasets">\n\n{datasets}\n\n</Tab>\n\n'
+            '</Tabs>\n'
+        )
+        return text[: m.start()] + tabs + text[m.end() :]
 
     def parse_table(self, kind: str):
         src = self.source("zh", self.rel("docs", "get-started/models-and-datasets"))
         m = re.search(self.AUTO_BLOCK % (kind, kind), src.read_text(), re.S)
         rows, group = [], "llm"
+        columns = None
         for line in m.group(1).splitlines():
             if line.startswith("#### ") and re.search(r"多模态|Multimodal", line):
                 group = "multimodal"
             # Header and separator rows have no identifier in the first cell.
             parts = line.split("|")
             if len(parts) < 3 or not re.search(r"[\w.]", parts[1]) or parts[1].strip().endswith(" ID"):
+                if len(parts) > 1 and parts[1].strip() == ("Model ID" if kind == "models" else "Dataset ID"):
+                    # Column names come from the header so a inserted column cannot shift the fields.
+                    columns = {c.strip(): i for i, c in enumerate(line.strip()[1:-1].split("|"))}
                 continue
             cells = [c.strip().replace("<br/>", ", ") for c in line.strip()[1:-1].split("|")]
 
-            def linked(cell):
-                link = self.CELL_LINK.search(cell)
-                return (link.group(1), link.group(2)) if link else (cell, None)
+            def cell(name):
+                if columns is None:
+                    fail(f"{kind} table header not found")
+                return cells[columns[name]]
 
-            entry_id, entry_url = linked(cells[0])
-            entry = {"id": entry_id, "ms": entry_url}
+            def linked(name):
+                value = cell(name)
+                link = self.CELL_LINK.search(value)
+                return (link.group(1), link.group(2)) if link else (value, None)
+
+            def tag_list(name):
+                value = cell(name)
+                return [] if value == "-" else [t.strip() for t in value.split(",")]
+
             if kind == "models":
+                entry_id, entry_url = linked("Model ID")
+                entry = {"id": entry_id, "ms": entry_url}
                 entry.update(
-                    type=cells[1], template=cells[2],
-                    requires=[] if cells[3] == "-" else re.findall(r"`([^`]+)`", cells[3]),
-                    megatron="2714" in cells[4],
-                    tags=[] if cells[5] == "-" else [t.strip() for t in cells[5].split(",")],
-                    hf=linked(cells[6])[1], group=group,
+                    type=cell("Model Type"), template=cell("Default Template"),
+                    task_type=cell("Task Type"),
+                    # A bare encoder backbone lists several heads (`seq_cls / embedding`).
+                    task_types=[t.strip() for t in cell("Task Type").split("/")],
+                    requires=[] if cell("Requires") == "-" else re.findall(r"`([^`]+)`", cell("Requires")),
+                    megatron="2714" in cell("Support Megatron"),
+                    tags=tag_list("Tags"),
+                    hf=linked("HF Model ID")[1], group=group,
                 )
             else:
-                entry.update(subset=cells[1], size=cells[2], tokens=cells[3],
-                             tags=[] if cells[4] == "-" else [t.strip() for t in cells[4].split(",")],
-                             hf=linked(cells[5])[1])
+                entry_id, entry_url = linked("Dataset ID")
+                entry = {"id": entry_id, "ms": entry_url}
+                entry.update(subset=cell("Subset Name"), size=cell("Dataset Size"), tokens=cell("Statistic (token)"),
+                             tags=tag_list("Tags"),
+                             hf=linked("HF Dataset ID")[1])
             rows.append(entry)
         return rows
+
+    # -- scaffolds page ----------------------------------------------------------
+
+    BOARD_BEGIN = "{/* BEGIN SCAFFOLD BOARD */}"
+    BOARD_END = "{/* END SCAFFOLD BOARD */}"
+    # One ```bash template and one ```python template per row, under the same ``#### <command> <variant>`` heading.
+    TEMPLATE_RE = re.compile(r"^#### ([^\n]+)\n\n```bash\n(.*?)```\n\n```python\n(.*?)```", re.S | re.M)
+
+    def transform_scaffolds(self, text: str) -> str:
+        """Replace the scaffold table + templates with the command board, keeping their data in JSON.
+
+        The source page stays plain markdown for GitHub: one table row per (command, variant) with the
+        allowed task types, the dataset tags, the default dataset and the remote flag, followed by one
+        CLI template and one code-style template per row (the examples/v5 component script: Config
+        objects, the recipe assembly, the exposed training loop; recipe-call form where no script exists).
+        """
+        begin, end = text.find(self.BOARD_BEGIN), text.find(self.BOARD_END)
+        if begin < 0 or end < 0:
+            fail("scaffold board markers missing")
+        block = text[begin + len(self.BOARD_BEGIN) : end]
+        templates = {m.group(1).strip(): (m.group(2).rstrip("\n"), m.group(3).rstrip("\n")) for m in self.TEMPLATE_RE.finditer(block)}
+        entries = []
+        for line in block.splitlines():
+            if not line.startswith("|"):
+                continue
+            cells = [c.strip() for c in line.strip()[1:-1].split("|")]
+            if len(cells) != 8 or cells[0] in ("功能", "---"):
+                continue
+            label, command, variant, tasks, tags, default_dataset, remote, example = cells
+            command = command.strip("`")
+            variant = None if variant == "—" else variant.strip("`")
+            key = f"{command} {variant}" if variant else command
+            if key not in templates:
+                fail(f"scaffold template missing for: {key}")
+            cli, code = templates[key]
+            link = self.CELL_LINK.search(example)
+            entries.append({
+                "id": re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-"),
+                "label": label, "command": command, "variant": variant,
+                "task_types": re.findall(r"`([^`]+)`", tasks),
+                "dataset_tags": re.findall(r"`([^`]+)`", tags),
+                "default_dataset": None if default_dataset in ("", "—") else default_dataset.strip("`"),
+                # ✓ marks a command that takes --mode remote (twinkle-server holds the model).
+                "remote": "✓" in remote,
+                "has_model": "<model>" in cli or "<model>" in code, "has_dataset": "<dataset>" in cli or "<dataset>" in code,
+                "example": {"label": link.group(1) if link else example, "href": link.group(2) if link else None},
+                "template": cli,
+                "template_py": code,
+            })
+        if not entries:
+            fail("scaffold table has no rows")
+        self.scaffolds = entries
+        return text[: begin + len(self.BOARD_BEGIN)] + "\n<CommandBoard />\n" + text[end:]
 
     # -- performance page --------------------------------------------------------
 
@@ -752,9 +848,11 @@ def site_data(swift: Path, roots):
     count = 0
     for py in (swift / "swift" / "dev" / "model" / "loader").glob("*.py"):
         count += len(re.findall(r"^@register_model\b", py.read_text(), re.M))
-    data = {"modelLoaderCount": count, "commits": {name: git_head(root) for name, root in roots.items()}}
+    # The home page quotes the number of listed models (the catalog table), not the loader count.
+    models = len(json.loads((WEB_ROOT / "content" / "catalog.json").read_text())["models"])
+    data = {"modelLoaderCount": count, "modelCount": models, "commits": {name: git_head(root) for name, root in roots.items()}}
     (WEB_ROOT / "content" / "site-data.json").write_text(json.dumps(data, indent=2))
-    print(f"[prepare-content] site-data: {count} registered model loaders")
+    print(f"[prepare-content] site-data: {count} registered model loaders, {models} listed models")
 
 
 def copy_assets(swift: Path):

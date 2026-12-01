@@ -8,7 +8,8 @@ export default function Page({ params }: { params: Promise<Params> }) {
 }
 
 export function generateStaticParams() {
-  return sectionStaticParams(blogSource);
+  // The card landing at /<lang>/blog is the section root (no slug), the posts follow.
+  return [{ lang: 'zh', slug: undefined }, { lang: 'en', slug: undefined }, ...sectionStaticParams(blogSource)];
 }
 
 export function generateMetadata({ params }: { params: Promise<Params> }) {
