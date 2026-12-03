@@ -7,7 +7,7 @@ date: 2026-05-28
 
 使用 InfoNCE 对比损失训练 Embedding 模型。支持全参数或 LoRA 微调。
 
-[查看完整源码 →](https://github.com/modelscope/twinkle/blob/main/cookbook/exp/embedding/train_embedding_full_ddp.py)
+[查看完整源码 →](https://github.com/modelscope/twinkle/blob/main/cookbook/client/twinkle/embedding.py)
 
 ```python
 import twinkle

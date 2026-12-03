@@ -37,7 +37,7 @@ python train.py
 
 ## torchrun 模式
 
-使用 PyTorch 原生启动器进行分布式训练，无需 Ray 依赖。
+使用 PyTorch 原生启动器进行分布式训练，不需要搭建 Ray 集群。
 
 ```python
 import twinkle
@@ -143,25 +143,12 @@ python train.py
 
 ### 服务端配置
 
-```python
-# server.py
-import twinkle
-from twinkle import DeviceGroup, DeviceMesh
-
-device_groups = [
-    DeviceGroup(name='model', ranks=4, device_type='cuda'),
-    DeviceGroup(name='sampler', ranks=4, device_type='cuda'),
-]
-
-twinkle.initialize(mode='http', groups=device_groups)
-
-# 启动服务
-# Model 集群、Sampler 集群、Utility 集群
-```
-
 ```bash
-python server.py
+# 先启动 Ray 集群，再用 YAML 配置拉起服务端；model / sampler / processor 各为一个 application
+twinkle-server launch -c server_config.yaml
 ```
+
+配置格式与 `twinkle-server` 子命令见[服务端与客户端](server-client/)。
 
 ### 客户端训练
 

@@ -14,15 +14,13 @@ import twinkle
 from twinkle import DeviceMesh, DeviceGroup
 from twinkle.advantage import GRPOAdvantage
 from twinkle.data_format import SamplingParams
-from twinkle.sampler import vLLMSampler
 from twinkle.model import TransformersModel
-from twinkle_agentic.envs import OpenEnv, EnvTool
+from twinkle.sampler import vLLMSampler
+from twinkle_agentic.envs import OpenEnvClient
 from twinkle_agentic.rollout.multi_turn import MultiTurnRollout
-from twinkle_agentic.tools.tool_manager import ToolManager
 
 MODEL_ID = 'ms://Qwen/Qwen3.5-4B'
 MODEL_GPUS, SAMPLER_GPUS = 4, 4
-MAX_STEPS = 1000
 
 device_groups = [
     DeviceGroup(name='model', ranks=list(range(MODEL_GPUS)), device_type='GPU'),
@@ -33,22 +31,28 @@ twinkle.initialize(mode='ray', nproc_per_node=8, groups=device_groups)
 model = TransformersModel(model_id=MODEL_ID, remote_group='model')
 sampler = vLLMSampler(model_id=MODEL_ID, remote_group='sampler')
 
-sampling_params = SamplingParams(max_tokens=2048)
-rollout = MultiTurnRollout(sampler=sampler,
-                           sampling_params=sampling_params, max_turns=6)
+# Current API: a single env instance is passed in and the rollout opens one env session per trajectory episode_id; tools come from env.tools()
+env = OpenEnvClient(env_name='coding_env', base_url='http://localhost:8000')
 
-for step in range(MAX_STEPS):
-    # 1. Reset environments and get initial observations
-    # prepare_trajectories: creates OpenEnv connections, resets envs, builds initial trajectory dicts
-    trajectories, tool_managers, env_tools = prepare_trajectories(
-        n_trajectories=BATCH_SIZE * 8, env_url='http://localhost:8000',
-        tool_schema=TOOL_SCHEMA, system_prompt=SYSTEM_PROMPT)
-    # 2. Multi-turn rollout: model generates tool calls, env responds
-    all_trajectories = rollout(trajectories, tool_manager=tool_managers)
-    # 3. Extract episode rewards from environments
-    # extract_rewards: reads cumulative reward from each EnvTool instance
-    rewards = extract_rewards(env_tools)
-    # 4. GRPO advantage → forward_backward → step
+
+def score_episode(trajectory, env, episode_id):
+    # Runs before the session closes; the return value lands in trajectory['episode_end'] and RolloutStatus.extra
+    return {'accuracy': grade(trajectory)}
+
+
+rollout = MultiTurnRollout(
+    sampler=sampler,
+    sampling_params=SamplingParams(max_tokens=2048),
+    max_turns=6,
+    env=env,
+    on_episode_end=score_episode,
+)
+
+for step in range(1000):
+    trajectories = prepare_trajectories(n=BATCH_SIZE * 8)  # Build the initial trajectory dicts (prompt + a unique episode_id each)
+    all_trajectories = rollout(trajectories)               # The model emits tool calls, the env returns observations, until done or max_turns
+    # Env reward: at episode end the rollout calls env.close(episode_id); its return value lands in the trajectory's rewards.env
+    rewards = [t['rewards'].get('env', 0.0) for t in all_trajectories]
     advantages = GRPOAdvantage()(rewards, num_generations=8, scale='group')
     model.forward_backward(inputs=all_trajectories, advantages=advantages)
     model.clip_grad_and_step()

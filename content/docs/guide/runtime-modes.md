@@ -37,7 +37,7 @@ python train.py
 
 ## torchrun Mode
 
-Distributed training using PyTorch's native launcher. No Ray dependencies required.
+Distributed training using PyTorch's native launcher. No Ray cluster required.
 
 ```python
 import twinkle
@@ -143,25 +143,12 @@ Deploy training as an HTTP service for multi-tenant access:
 
 ### Server Setup
 
-```python
-# server.py
-import twinkle
-from twinkle import DeviceGroup, DeviceMesh
-
-device_groups = [
-    DeviceGroup(name='model', ranks=4, device_type='cuda'),
-    DeviceGroup(name='sampler', ranks=4, device_type='cuda'),
-]
-
-twinkle.initialize(mode='http', groups=device_groups)
-
-# Start server services
-# Model cluster, Sampler cluster, Utility cluster
-```
-
 ```bash
-python server.py
+# Start a Ray cluster first, then launch the server from a YAML config; model / sampler / processor are separate applications
+twinkle-server launch -c server_config.yaml
 ```
+
+See [Server & Client](server-client/) for the config format and `twinkle-server` subcommands.
 
 ### Client Training
 

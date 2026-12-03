@@ -63,14 +63,14 @@ rewards = env.evaluate(trajectories)
 from twinkle_agentic.envs.env_tool import EnvTool
 
 # 封装环境 — 为 env.tools() 的每个条目创建一个 tool
-tools = EnvTool.from_env(my_env)
+tools = EnvTool.from_env(my_env, episode_id='episode-0')
 for tool in tools:
     tool_manager.register(tool)
 ```
 
 当 LLM 生成工具调用时，`EnvTool.__call__` 分发到 `env.step()` 并返回观测字符串。调用方可检查：
 - `tool.done` — episode 是否已结束
-- `tool.episode_reward` — 从 `info['episode_reward']` 获取的累积奖励
+- 每个 `EnvTool` 绑定按 `episode_id` 开启的 env session；`MultiTurnRollout` 在 episode 结束时调 `env.close(episode_id)`，其返回值写入轨迹的 `rewards.env`，需要读工作区的打分放在 `on_episode_end(trajectory, env, episode_id)` 回调里
 
 这种设计将环境实现与 rollout 引擎解耦——任何 `Env` 无需修改即可接入现有的 `MultiTurnRollout`。
 
@@ -164,7 +164,7 @@ env = OpenEnv(
 )
 
 # 2. 封装为工具
-tools = EnvTool.from_env(env)
+tools = EnvTool.from_env(env, episode_id='episode-0')
 
 # 3. 注册到 ToolManager
 for tool in tools:

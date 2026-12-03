@@ -21,7 +21,8 @@ from tinker import ServiceClient, types
 from twinkle.dataloader import DataLoader
 from twinkle.dataset import Dataset, DatasetMeta
 from twinkle.preprocessor import SelfCognitionProcessor
-from twinkle.server.common import input_feature_to_datum
+from twinkle_client import init_tinker_client
+from twinkle_client.utils.tinker_datum import input_feature_to_datum
 
 # The base model (currently Qwen3.8-27B)
 base_model = 'Qwen/Qwen3.8-27B'
@@ -38,6 +39,9 @@ dataset.encode(batched=True)
 dataloader = DataLoader(dataset=dataset, batch_size=8)
 
 # Connect to ModelScope TaaS
+# Patch the Tinker SDK first so ServiceClient targets the Twinkle service
+init_tinker_client()
+
 service_client = ServiceClient(
     base_url='https://www.modelscope.cn/twinkle',
     api_key='your-api-key'
@@ -103,7 +107,7 @@ applications:
       supported_models:
         - Qwen/Qwen3.5-4B
     deployments:
-      - name: TinkerCompatServer
+      - name: GatewayServer
         ray_actor_options:
           num_cpus: 0.1
 
@@ -185,20 +189,28 @@ client = init_twinkle_client(
 
 ## API Endpoints
 
-### Training
+All paths below live under the gateway's `/api/v1` prefix.
 
-- `POST /forward_backward` - Compute gradients
-- `POST /optim_step` - Update weights
-- `POST /save_state` - Save checkpoint
+### Training (Tinker-compatible)
 
-### Sampling
+- `POST /tinker/forward_backward` - Compute gradients (Tinker SDK `forward_backward`)
+- `POST /tinker/optim_step` - Update weights
+- `POST /tinker/save_weights` - Save a checkpoint (Tinker SDK `save_state`)
+- `POST /tinker/asample` - Sample with a saved LoRA (Tinker SDK `sample_async`)
 
-- `POST /sample` - Generate completions
+### Native Twinkle client
+
+- `POST /twinkle/forward_backward`, `/twinkle/clip_grad_and_step`, `/twinkle/save` - Training loop
+- `POST /twinkle/sample`, `/twinkle/sample_stream` - Sampling (non-streaming / streaming)
+
+### OpenAI-compatible
+
+- `POST /chat/completions`, `GET /models` - Aligned with the OpenAI SDK
 
 ### Management
 
-- `GET /healthz` - Service health check
-- `GET /metrics` - Training metrics
+- `GET /healthz`, `/ping` - Liveness probes
+- `GET /telemetry` - Telemetry metrics
 
 ## Monitoring
 

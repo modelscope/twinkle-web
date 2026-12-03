@@ -33,8 +33,8 @@ Twinkle is a production-oriented large model training framework with a component
 
 | Component | Requirement | Notes |
 |-----------|-------------|-------|
-| Python | >= 3.11, < 3.13 | 3.11 recommended |
-| PyTorch | >= 2.0 | 2.7.1 for NPU |
+| Python | >= 3.11, < 3.14 | 3.11 recommended |
+| PyTorch | >= 2.6 | 2.7.1 for NPU |
 | GPU | A10/A100/H100/RTX | T4/V100 limited support |
 | NPU | Ascend 910 series | Optional |
 
@@ -234,10 +234,10 @@ Auto Research is Twinkle's built-in LLM agent terminal that autonomously handles
 pip install twinkle-client
 
 # Launch Auto Research with a local LLM
-twinkle-tui --llm-base-url http://localhost:11434/v1 --llm-model qwen3.5
+twinkle-auto --llm-base-url http://localhost:11434/v1 --llm-model qwen3.5
 
 # Or with a remote API
-twinkle-tui --llm-base-url https://api.example.com/v1 --llm-api-key sk-xxx --llm-model gpt-4o
+twinkle-auto --llm-base-url https://api.example.com/v1 --llm-api-key sk-xxx --llm-model gpt-4o
 ```
 
 **What you can do:**

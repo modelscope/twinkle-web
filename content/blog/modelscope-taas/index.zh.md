@@ -37,11 +37,11 @@ categories:
 import os
 from tqdm import tqdm
 from tinker import types
-from twinkle import init_tinker_client
+from twinkle_client import init_tinker_client
 from twinkle.dataloader import DataLoader
 from twinkle.dataset import Dataset, DatasetMeta
 from twinkle.preprocessor import SelfCognitionProcessor
-from twinkle.server.common import input_feature_to_datum
+from twinkle_client.utils.tinker_datum import input_feature_to_datum
 
 base_model = 'Qwen/Qwen3.8-27B'
 base_url = 'https://www.modelscope.cn/twinkle'
@@ -95,7 +95,7 @@ import os
 from tinker import types
 from twinkle.data_format import Message, Trajectory
 from twinkle.template import Template
-from twinkle import init_tinker_client
+from twinkle_client import init_tinker_client
 
 init_tinker_client()
 from tinker import ServiceClient

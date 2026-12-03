@@ -26,10 +26,10 @@ Twinkle 提供完整的 HTTP Server/Client 架构，用于将模型部署为服�
 
 ## 两种模型后端
 
-| 后端 | use_megatron | 说明 |
+| 后端 | backend | 说明 |
 |------|--------------|------|
-| **Transformers** | `false` | HuggingFace Transformers，适用于大多数场景 |
-| **Megatron** | `true` | Megatron-LM，用于超大规模模型的高级并行化 |
+| **Transformers** | `backend: transformers` | HuggingFace Transformers，适用于大多数场景 |
+| **Megatron** | `backend: megatron` | Megatron-LM，用于超大规模模型的高级并行化 |
 
 ## 两种客户端模式
 
@@ -53,52 +53,109 @@ Twinkle 提供完整的 HTTP Server/Client 架构，用于将模型部署为服�
 创建 `server_config.yaml`：
 
 ```yaml
-model:
-  model_id: Qwen/Qwen3.5-4B
-  use_megatron: false
-  torch_dtype: bfloat16
+# 服务端配置：Ray Serve applications，每个 application 是一个服务组件
+proxy_location: EveryNode
+trust_remote_code: true
 
-server:
+http_options:
   host: 0.0.0.0
   port: 8000
-  num_replicas: 1
 
-ray:
-  num_gpus: 4
+persistence:
+  mode: memory                    # memory | redis
+
+applications:
+  # 1. 网关：客户端连接、训练运行记录、检查点列表
+  - name: server
+    route_prefix: /api/v1         # API 前缀（Tinker 兼容）
+    import_path: server
+    args:
+      server_config:
+        per_token_model_limit: 3  # 每个 token 最多同时挂载的模型（adapter）数
+      supported_models:
+        - Qwen/Qwen3.5-4B
+    deployments:
+      - name: GatewayServer
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 1
+        ray_actor_options:
+          num_cpus: 0.1
+
+  # 2. 模型服务：托管基座模型并执行训练
+  - name: models-Qwen3.5-4B
+    route_prefix: /api/v1/model/Qwen/Qwen3.5-4B
+    import_path: model
+    args:
+      backend: transformers       # transformers | megatron
+      model_id: "ms://Qwen/Qwen3.5-4B"
+      nproc_per_node: 1           # 每个训练实例的 GPU 进程数
+      device_group:
+        name: model
+        ranks: 1
+        device_type: cuda
+      device_mesh:
+        device_type: cuda
+        dp_size: 1
+      adapter_config:
+        adapter_timeout: 30       # 会话心跳超时后释放 adapter（秒）
+    deployments:
+      - name: ModelManagement
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 1
+        ray_actor_options:
+          num_cpus: 0.1
+
+  # 3. 采样服务 / 4. processor 服务：完整配置见 cookbook/client/server
 ```
 
 启动服务端：
 
-```python
-# server.py
-from twinkle.server import TwinkleServer
-
-server = TwinkleServer.from_config('server_config.yaml')
-server.run()
-```
-
 ```bash
-python server.py
+# 单机：先起 Ray，再用配置启动服务端
+ray start --head --port=6379 --num-gpus=1
+twinkle-server launch -c server_config.yaml
 ```
+
+`twinkle-server` 还提供 `check-config`（校验配置）、`print-config`（打印合并后的配置）和清除持久化数据的子命令；配置文件路径也可经 `TWINKLE_SERVER_CONFIG` 传入。
 
 ### Megatron 后端
 
 用于超大模型的张量/流水线并行：
 
 ```yaml
-model:
-  model_id: Qwen/Qwen3.5-9B
-  use_megatron: true
-  torch_dtype: bfloat16
-  tensor_parallel_size: 4
-  pipeline_parallel_size: 2
-
-server:
-  host: 0.0.0.0
-  port: 8000
-
-ray:
-  num_gpus: 8
+applications:
+  - name: models-Qwen3.8-27B
+    route_prefix: /api/v1/model/Qwen/Qwen3.8-27B
+    import_path: model
+    args:
+      backend: megatron                        # Megatron-LM 后端
+      model_id: "ms://Qwen/Qwen3.8-27B"
+      max_length: 32768
+      train_mode: lora
+      adapter_config:
+        adapter_timeout: 120                   # 会话心跳超时后释放 adapter
+        adapter_max_lifetime: 36000           # adapter 最长存活时间（秒）
+      max_loras: 3                             # 每个实例同时挂载的 LoRA 数
+      min_replicas: 0                          # 启动时不预留训练 GPU
+      max_replicas: 2
+      idle_timeout_s: 600
+      nproc_per_node: 2                        # 每个训练实例两个 worker
+      device_group:
+        name: model
+        ranks: 2
+        device_type: cuda
+      device_mesh:
+        device_type: cuda
+        dp_size: 1
+    deployments:
+      - name: ModelManagement
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 1
+        ray_actor_options:
+          num_cpus: 0.1
 ```
 
 ## 客户端使用
@@ -108,7 +165,7 @@ ray:
 ```python
 import os
 from peft import LoraConfig
-from twinkle import init_twinkle_client
+from twinkle_client import init_twinkle_client
 from twinkle.dataloader import DataLoader
 from twinkle.dataset import Dataset, DatasetMeta
 from twinkle_client.model import MultiLoraTransformersModel
@@ -152,7 +209,7 @@ for epoch in range(3):
 
 ```python
 import os
-from twinkle import init_tinker_client
+from twinkle_client import init_tinker_client
 
 # 打补丁到 Tinker SDK
 init_tinker_client()
@@ -182,7 +239,7 @@ import os
 from tinker import types
 from twinkle.data_format import Message, Trajectory
 from twinkle.template import Template
-from twinkle import init_tinker_client
+from twinkle_client import init_tinker_client
 
 init_tinker_client()
 from tinker import ServiceClient
@@ -229,50 +286,35 @@ for seq in result.sequences:
 
 完整示例在 `cookbook/client/` 目录：
 
-```
+```text
 cookbook/client/
-├── server/                         # 服务端配置
-│   ├── transformer/
-│   │   ├── server.py
-│   │   ├── server_config.yaml
-│   │   └── run.sh
-│   └── megatron/
-│       ├── server.py
-│       └── server_config.yaml
+├── server/                         # 服务端配置与启动脚本
+│   ├── transformer/                # Transformers 后端：server_config*.yaml、run.sh
+│   └── megatron/                   # Megatron 后端：server_config*.yaml、run.sh
 ├── twinkle/                        # Twinkle Client 示例
-│   ├── self_host/
-│   │   ├── self_congnition.py      # SFT 训练
-│   │   ├── short_math_grpo.py      # GRPO 训练
-│   │   ├── dpo.py                  # DPO 训练
-│   │   ├── multi_modal.py          # 多模态训练
-│   │   └── sample.py               # 推理
-│   └── modelscope/
-│       ├── self_congnition.py      # ModelScope TaaS SFT
-│       └── multi_modal.py          # ModelScope TaaS 多模态
-└── tinker/                         # Tinker Client 示例
-    ├── self_host/
-    │   ├── self_cognition.py       # SFT 训练
-    │   ├── lora.py                 # LoRA 训练
-    │   ├── short_math_grpo.py      # GRPO 训练
-    │   ├── dpo.py                  # DPO 训练
-    │   ├── multi_modal.py          # 多模态训练
-    │   └── sample.py               # 推理
-    └── modelscope/
-        ├── self_cognition.py       # ModelScope TaaS SFT
-        ├── short_math_grpo.py      # ModelScope TaaS GRPO
-        └── sample.py               # ModelScope TaaS 推理
+│   ├── self_cognition.py           # SFT
+│   ├── short_math_grpo.py          # GRPO
+│   ├── dpo.py                      # DPO
+│   ├── multi_modal.py              # 多模态
+│   ├── embedding.py · reranker.py · seq_cls.py   # Embedding / 重排 / 序列分类
+│   ├── multi_turn_rollout.py       # 多轮工具调用 rollout
+│   └── sample.py                   # 推理
+├── tinker/                         # Tinker Client 示例
+│   ├── self_cognition.py · lora.py · dpo.py · short_math_grpo.py · multi_modal.py
+│   └── sample.py · upload_to_hub.py
+├── async_rl/                       # 服务端编排的异步 GRPO 与多轮 rollout
+└── swift_model/                    # 经 swift 模型服务接入
 ```
 
 ## 运行
 
 ```bash
-# 1. 启动服务端
-python cookbook/client/server/megatron/server.py
+# 1. 启动服务端（脚本内先起 Ray，再 twinkle-server launch）
+bash cookbook/client/server/transformer/run.sh
 
-# 2. 运行客户端（在另一个终端）
-# Tinker Client
-python cookbook/client/tinker/self_host/self_cognition.py
+# 2. 运行客户端（另一个终端；地址与 token 经 TWINKLE_SERVER_URL / TWINKLE_SERVER_TOKEN 传入）
+python cookbook/client/tinker/self_cognition.py
 
 # 或 Twinkle Client
-python cookbook/client/twinkle/self_host/self_cognition.py
+python cookbook/client/twinkle/self_cognition.py
 ```

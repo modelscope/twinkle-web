@@ -75,13 +75,10 @@ model = TransformersModel(model_id='ms://Qwen/Qwen3.6-35B-A3B')
 For long context training:
 
 ```python
-device_mesh = DeviceMesh.from_sizes(sp_size=4, dp_size=2)
+device_mesh = DeviceMesh.from_sizes(ulysses_size=4, dp_size=2)
 twinkle.initialize(mode='local', global_device_mesh=device_mesh)
 
-model = TransformersModel(
-    model_id='ms://Qwen/Qwen3.5-4B',
-    sequence_parallel=True
-)
+model = TransformersModel(model_id='ms://Qwen/Qwen3.5-4B')  # sequence parallelism follows ulysses_size in the device mesh
 ```
 
 ## GRPO Training
@@ -182,14 +179,14 @@ Generalized Knowledge Distillation:
 ```python
 from twinkle.model import TransformersModel
 
-# Teacher and student models
-teacher = TransformersModel(model_id='ms://Qwen/Qwen3.5-9B', requires_grad=False)
 student = TransformersModel(model_id='ms://Qwen/Qwen3.5-4B')
+# beta: weight of the teacher term in the JSD mixture (default 0.5); temperature: applied to logits
+student.set_loss('GKDLoss', temperature=2.0)
 
-student.set_loss('GKDLoss', teacher=teacher, temperature=2.0)
-
+# The teacher signal is not a loss argument; it is passed as the teacher_output keyword of
+# forward_backward (teacher top-k prompt logprobs, see cookbook/rl/gkd for the format)
 for batch in dataloader:
-    student.forward_backward(inputs=batch)
+    student.forward_backward(inputs=batch, **teacher_output)
     student.clip_grad_and_step()
 ```
 

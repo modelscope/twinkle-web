@@ -133,11 +133,15 @@ twinkle.initialize(mode='ray', nproc_per_node=8, groups=device_group)
 
 Training as a Service deployment:
 
-```python
-# Server
-twinkle.initialize(mode='http', ...)
+The server is launched from a YAML config (see [Server & Client](server-client/)); clients connect through `twinkle_client`:
 
-# Client
+```bash
+twinkle-server launch -c server_config.yaml
+```
+
+```python
+from twinkle_client import init_twinkle_client
+
 client = init_twinkle_client(base_url='http://localhost:8000')
 ```
 
@@ -151,7 +155,7 @@ client = init_twinkle_client(base_url='http://localhost:8000')
 | Preprocessor | `twinkle.preprocessor.Preprocessor` | Data ETL |
 | Filter | `twinkle.preprocessor.Filter` | Data validation |
 | InputProcessor | `twinkle.processor.InputProcessor` | Task-specific input handling |
-| Model | `twinkle.model.TwinkleModel` | Large model wrapper |
+| Model | `twinkle.model.base.TrainableModel` | Large model wrapper |
 | Sampler | `twinkle.sampler.Sampler` | Sampling strategies |
 | Reward | `twinkle.reward.Reward` | RL reward functions |
 | Advantage | `twinkle.advantage.Advantage` | Advantage estimation |

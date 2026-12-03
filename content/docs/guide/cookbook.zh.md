@@ -75,13 +75,10 @@ model = TransformersModel(model_id='ms://Qwen/Qwen3.6-35B-A3B')
 用于长上下文训练：
 
 ```python
-device_mesh = DeviceMesh.from_sizes(sp_size=4, dp_size=2)
+device_mesh = DeviceMesh.from_sizes(ulysses_size=4, dp_size=2)
 twinkle.initialize(mode='local', global_device_mesh=device_mesh)
 
-model = TransformersModel(
-    model_id='ms://Qwen/Qwen3.5-4B',
-    sequence_parallel=True
-)
+model = TransformersModel(model_id='ms://Qwen/Qwen3.5-4B')  # 序列并行由 device_mesh 的 ulysses_size 决定
 ```
 
 ## GRPO 训练
@@ -182,14 +179,14 @@ if __name__ == '__main__':
 ```python
 from twinkle.model import TransformersModel
 
-# Teacher 和 student 模型
-teacher = TransformersModel(model_id='ms://Qwen/Qwen3.5-9B', requires_grad=False)
 student = TransformersModel(model_id='ms://Qwen/Qwen3.5-4B')
+# beta：JSD 中教师项的权重（默认 0.5）；temperature：作用于 logits 的温度
+student.set_loss('GKDLoss', temperature=2.0)
 
-student.set_loss('GKDLoss', teacher=teacher, temperature=2.0)
-
+# 教师信号不走 loss 参数，而是 forward_backward 的 teacher_output 关键字
+# （教师侧 top-k prompt logprobs，格式见 cookbook/rl/gkd）
 for batch in dataloader:
-    student.forward_backward(inputs=batch)
+    student.forward_backward(inputs=batch, **teacher_output)
     student.clip_grad_and_step()
 ```
 

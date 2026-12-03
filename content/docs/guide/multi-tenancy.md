@@ -33,26 +33,20 @@ Each tenant can have unique configurations:
 
 Start the multi-tenant training server:
 
-```python
-# server.py
-import twinkle
-from twinkle import DeviceGroup, DeviceMesh
+The server is launched from a YAML config. Multi-tenancy is controlled by the model application's `adapter_config` (`adapter_timeout`, `adapter_max_lifetime`) and `max_loras`:
 
-device_groups = [
-    DeviceGroup(name='model', ranks=4, device_type='cuda'),
-    DeviceGroup(name='sampler', ranks=4, device_type='cuda'),
-    DeviceGroup(name='utility', ranks=0, device_type='cpu'),
-]
-
-twinkle.initialize(mode='http', groups=device_groups)
+```bash
+twinkle-server launch -c server_config.yaml
 ```
+
+See [Server & Client](server-client/) for a full config.
 
 ## Client Training
 
 ### Tenant A: SFT Training
 
 ```python
-from twinkle import init_twinkle_client
+from twinkle_client import init_twinkle_client
 from twinkle_client.model import MultiLoraTransformersModel
 from peft import LoraConfig
 
@@ -87,13 +81,14 @@ sampler.set_template('Qwen3_5Template', model_id='ms://Qwen/Qwen3.5-4B')
 for batch in dataloader:
     # Sample completions
     responses = sampler.sample(inputs=batch, adapter_uri=adapter_path)
+    inputs = [seq.new_input_feature for r in responses for seq in r.sequences]
     
     # Compute rewards and advantages
     rewards = reward_fn(responses)
     advantages = advantage_fn(rewards)
     
     # Train
-    model.forward_backward(inputs=responses, advantages=advantages)
+    model.forward_backward(inputs=inputs, advantages=advantages)
     model.clip_grad_and_step()
 ```
 

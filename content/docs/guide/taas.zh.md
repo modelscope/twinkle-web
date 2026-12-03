@@ -21,7 +21,8 @@ from tinker import ServiceClient, types
 from twinkle.dataloader import DataLoader
 from twinkle.dataset import Dataset, DatasetMeta
 from twinkle.preprocessor import SelfCognitionProcessor
-from twinkle.server.common import input_feature_to_datum
+from twinkle_client import init_tinker_client
+from twinkle_client.utils.tinker_datum import input_feature_to_datum
 
 # 基座模型（当前为 Qwen3.8-27B）
 base_model = 'Qwen/Qwen3.8-27B'
@@ -38,6 +39,9 @@ dataset.encode(batched=True)
 dataloader = DataLoader(dataset=dataset, batch_size=8)
 
 # 连接魔搭 TaaS
+# 先给 Tinker SDK 打补丁，ServiceClient 才会指向 Twinkle 服务
+init_tinker_client()
+
 service_client = ServiceClient(
     base_url='https://www.modelscope.cn/twinkle',
     api_key='your-api-key'
@@ -103,7 +107,7 @@ applications:
       supported_models:
         - Qwen/Qwen3.5-4B
     deployments:
-      - name: TinkerCompatServer
+      - name: GatewayServer
         ray_actor_options:
           num_cpus: 0.1
 
@@ -185,20 +189,28 @@ client = init_twinkle_client(
 
 ## API 端点
 
-### 训练
+以下路径均挂在网关的 `/api/v1` 前缀下。
 
-- `POST /forward_backward` - 计算梯度
-- `POST /optim_step` - 更新权重
-- `POST /save_state` - 保存检查点
+### 训练（Tinker 兼容）
 
-### 采样
+- `POST /tinker/forward_backward` - 计算梯度（Tinker SDK 的 `forward_backward`）
+- `POST /tinker/optim_step` - 更新权重
+- `POST /tinker/save_weights` - 保存检查点（Tinker SDK 的 `save_state`）
+- `POST /tinker/asample` - 用已保存的 LoRA 采样（Tinker SDK 的 `sample_async`）
 
-- `POST /sample` - 生成补全
+### 原生 Twinkle 客户端
+
+- `POST /twinkle/forward_backward`、`/twinkle/clip_grad_and_step`、`/twinkle/save` - 训练循环
+- `POST /twinkle/sample`、`/twinkle/sample_stream` - 采样（非流式 / 流式）
+
+### OpenAI 兼容
+
+- `POST /chat/completions`、`GET /models` - 与 OpenAI SDK 对齐
 
 ### 管理
 
-- `GET /healthz` - 服务健康检查
-- `GET /metrics` - 训练指标
+- `GET /healthz`、`/ping` - 存活探针
+- `GET /telemetry` - 遥测指标
 
 ## 监控
 

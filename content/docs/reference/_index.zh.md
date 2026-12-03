@@ -37,7 +37,7 @@ device_mesh = DeviceMesh.from_sizes(fsdp_size=4, dp_size=2)
 
 # 初始化
 twinkle.initialize(
-    mode='ray',           # 'local', 'ray', 或 'http'
+    mode='ray',           # 'local' 或 'ray'
     nproc_per_node=8,
     groups=device_groups,
     global_device_mesh=device_mesh
@@ -89,7 +89,7 @@ sampler = vLLMSampler(
 )
 
 sampling_params = SamplingParams(max_tokens=1024, num_samples=4, logprobs=1)
-responses = sampler.sample(prompts, sampling_params)
+responses = sampler.sample(trajectories, sampling_params)
 ```
 
 ## Dataset API

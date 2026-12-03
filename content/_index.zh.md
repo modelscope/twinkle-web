@@ -25,10 +25,10 @@ sections:
         text: 查看文档
         url: docs/
       announcement:
-        text: "🚀 v0.4.0 — DeepSeek V4、Gemma 4、Qwen3.5 MoE GatedDeltaNet、EP LoRA 与 NPU 加速"
+        text: "🚀 v0.5.1 — Qwen3.8-27B、标准 PPO（GAE + value critic）、独占全参数训练、客户端 Embedding 训练与多轮 rollout"
         link:
           text: "查看更新 →"
-          url: "https://github.com/modelscope/twinkle/releases/tag/v0.4.0"
+          url: "https://github.com/modelscope/twinkle/releases/tag/v0.5.1"
     design:
       spacing:
         padding: ["3rem", 0, "2rem", 0]
@@ -92,7 +92,7 @@ sections:
         ## 20 行代码开始训练
 
         ```bash
-        pip install 'twinkle-kit[ray]'
+        pip install twinkle-kit
         ```
 
         ```python
@@ -102,7 +102,7 @@ sections:
         from twinkle.dataset import Dataset, DatasetMeta
         from twinkle.model import TransformersModel
 
-        # 选择运行模式: 'local' (torchrun), 'ray', 或 'http'
+        # 选择运行模式: 'local' (torchrun) 或 'ray'
         twinkle.initialize(mode='ray', groups=[DeviceGroup(name='default', ranks=8)])
 
         # 准备数据 — 支持魔搭和 Hugging Face
@@ -129,11 +129,11 @@ sections:
 
         ```python
         import os
-        from twinkle import init_tinker_client
+        from twinkle_client import init_tinker_client
         from twinkle.dataloader import DataLoader
         from twinkle.dataset import Dataset, DatasetMeta
         from twinkle.preprocessor import SelfCognitionProcessor
-        from twinkle.server.common import input_feature_to_datum
+        from twinkle_client.utils.tinker_datum import input_feature_to_datum
 
         # 使用魔搭社区官方 TaaS 端点 — 免费，无需本地 GPU
         base_url = 'https://www.modelscope.cn/twinkle'
@@ -326,8 +326,8 @@ sections:
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem; text-align: left;">
           <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
             <h4 style="margin: 0 0 0.5rem 0;">1. 安装</h4>
-            <code style="background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">pip install 'twinkle-kit[ray]'</code>
-            <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 0.5rem;">30 秒完成。Python 3.11+，PyTorch 2.7+。</p>
+            <code style="background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.85rem;">pip install twinkle-kit</code>
+            <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 0.5rem;">30 秒完成。Python 3.11+，PyTorch 2.6+。</p>
           </div>
           <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
             <h4 style="margin: 0 0 0.5rem 0;">2. 选择配方</h4>
