@@ -102,14 +102,25 @@ EN_ZH_DIR_MAP = {
     "Loss":                     "损失",
     "Loss Scale":               "损失缩放",
     "LRScheduler":              "LRScheduler",
+    "Optimizer":                "优化器",
+    "Profiling":                "性能分析",
     "Patch":                    "补丁",
     "Plugin":                   "组件化",
-    "Kernel":                   "Kernel",
+    "Kernel":                   "内核",
     "Training Middleware":       "训练中间件",
-    "CLI":                      "CLI",
     "Notifier":                 "通知器",
-    "Agentic":                  "Agentic",
-    "TUI":                      "TUI",
+    "Agentic Preprocessor":     "Agentic预处理器",
+    "Protocol":                 "协议",
+    "Env":                      "环境",
+    "Tool":                     "工具",
+    "Rollout":                  "Rollout",
+    "Harness":                  "Harness",
+    "Verifier":                 "验证器",
+    "Evaluator":                "评测器",
+    "Challenger":               "Challenger",
+    "Summarizer":               "Summarizer",
+    "Async RL":                 "异步RL",
+    "Auto":                     "Auto",
 }
 
 # Chinese directory title -> English directory title (for display)
@@ -592,10 +603,10 @@ def changelog_html(markdown: str) -> str:
 ANNOUNCEMENT_RE = re.compile(
     r'(?P<i>[ \t]*)announcement:\n'
     r'(?:(?P=i)  #[^\n]*\n)*'
-    r'(?P=i)  text: "[^"\n]*"\n'
+    r'(?P=i)  text: "(?:[^"\\\n]|\\.)*"\n'
     r'(?P=i)  link:\n'
-    r'(?P=i)    text: "(?P<link_text>[^"\n]*)"\n'
-    r'(?P=i)    url: "[^"\n]*"\n'
+    r'(?P=i)    text: "(?P<link_text>(?:[^"\\\n]|\\.)*)"\n'
+    r'(?P=i)    url: "(?:[^"\\\n]|\\.)*"\n'
 )
 
 
