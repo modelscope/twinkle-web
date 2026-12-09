@@ -17,11 +17,11 @@ Twinkle provides first-class support for **Huawei Ascend NPU** through a compreh
 
 ## Kernel Architecture
 
-Twinkle's kernel module (`twinkle.kernel`) provides a unified entry point `kernelize_model()` that automatically detects the device and applies appropriate optimizations:
+Twinkle's kernel module (`twinkle.kernel`) provides a unified entry point `kernelize()` that automatically detects the device and applies appropriate optimizations:
 
 ```python
-from twinkle.kernel import kernelize_model
-model = kernelize_model(model, device='npu')  # or auto-detected
+from twinkle.kernel import kernelize
+model = kernelize(model)  # the default mapping picks the op chain per device
 ```
 
 On NPU devices, the following fused operators are applied **unconditionally**:

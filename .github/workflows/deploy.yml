@@ -6,6 +6,10 @@ on:
     branches: ['main']
   # Allows you to run this workflow manually from the Actions tab on GitHub
   workflow_dispatch:
+  # Docs are synced from modelscope/twinkle at build time, so its merges notify this repo
+  # via repository_dispatch (see notify-sites.yml there) instead of pushing here.
+  repository_dispatch:
+    types: [docs-updated]
 
 # Provide permission to clone the repo and deploy it to GitHub Pages
 permissions:

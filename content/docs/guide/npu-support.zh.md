@@ -9,9 +9,9 @@ Twinkle 支持华为昇腾 NPU 进行训练。本指南介绍 NPU 环境下的�
 
 | 组件 | 版本 | 备注 |
 |------|------|------|
-| Python | >= 3.11, < 3.13 | 推荐 3.11 |
+| Python | >= 3.11, < 3.14 | 推荐 3.11 |
 | 昇腾 HDK | 最新版 | 硬件驱动和固件 |
-| CANN Toolkit | 8.3.RC1+ | 约 10GB 磁盘空间 |
+| CANN Toolkit | 8.5.1+ | 约 10GB 磁盘空间 |
 | PyTorch | 2.7.1 | 必须与 torch_npu 一致 |
 | torch_npu | 2.7.1 | 必须与 PyTorch 一致 |
 
@@ -40,7 +40,7 @@ torch 和 torch_npu 版本**必须完全一致**（例如都是 2.7.1）
 ```bash
 git clone https://github.com/modelscope/twinkle.git
 cd twinkle
-pip install -e ".[transformers,ray]"
+pip install -e .
 ```
 
 ### 安装 vLLM（可选）
@@ -48,8 +48,8 @@ pip install -e ".[transformers,ray]"
 用于 vLLMSampler 支持：
 
 ```bash
-pip install vllm==0.11.0
-pip install vllm-ascend==0.11.0rc3
+pip install vllm==0.14.0
+pip install vllm-ascend==0.14.0rc1
 ```
 
 {{% callout type="info" %}}
@@ -89,11 +89,11 @@ python cookbook/transformers/fsdp2.py
 
 ### GRPO 强化学习（8 卡）
 
-**示例**：[cookbook/rl/grpo.py](https://github.com/modelscope/twinkle/blob/main/cookbook/rl/grpo/grpo.py)
+**示例**：[cookbook/rl/grpo/grpo.py](https://github.com/modelscope/twinkle/blob/main/cookbook/rl/grpo/grpo.py)
 
 ```bash
 export ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-python cookbook/rl/grpo.py
+python cookbook/rl/grpo/grpo.py
 ```
 
 ### DP + FSDP 配置
@@ -116,26 +116,26 @@ device_mesh = DeviceMesh(
 |------|------|----------|------|
 | DP | 数据并行 | ✅ | 已验证 |
 | FSDP | 全分片数据并行 | ✅ | 已验证 |
-| TP | 张量并行（Megatron） | 🚧 | 待验证 |
-| PP | 流水线并行（Megatron） | 🚧 | 待验证 |
-| CP | 上下文并行 | 🚧 | 待验证 |
-| EP | 专家并行（MoE） | 🚧 | 待验证 |
+| TP | 张量并行（Megatron） | ✅ | 已验证（cookbook/megatron/ascend/tp_npu.py） |
+| PP | 流水线并行（Megatron） | ✅ | 已验证（cookbook/megatron/ascend/tp_npu.py） |
+| CP | 上下文并行 | ✅ | 已验证（cookbook/megatron/ascend/tp_moe_cp_npu.py） |
+| EP | 专家并行（MoE） | ✅ | 已验证（cookbook/megatron/ascend/tp_moe_npu.py） |
 
 ## 功能支持矩阵
 
 | 功能 | GPU | NPU | 示例 | 备注 |
 |------|-----|-----|------|------|
 | SFT + LoRA | ✅ | ✅ | cookbook/transformers/fsdp2.py | 已验证 |
-| GRPO | ✅ | ✅ | cookbook/rl/grpo.py | 已验证 |
+| GRPO | ✅ | ✅ | cookbook/rl/grpo/grpo.py | 已验证 |
 | DP 并行 | ✅ | ✅ | cookbook/transformers/fsdp2.py | 已验证 |
 | FSDP 并行 | ✅ | ✅ | cookbook/transformers/fsdp2.py | 已验证 |
 | Ray 分布式 | ✅ | ✅ | cookbook/transformers/fsdp2.py | 已验证 |
-| TorchSampler | ✅ | ✅ | cookbook/rl/grpo.py | 已验证 |
-| vLLMSampler | ✅ | ✅ | cookbook/rl/grpo.py | 已验证 |
+| TransformersSampler | ✅ | ✅ | cookbook/rl/grpo/grpo.py | 已验证 |
+| vLLMSampler | ✅ | ✅ | cookbook/rl/grpo/grpo.py | 已验证 |
 | 全参数微调 | ✅ | 🚧 | - | 待验证 |
 | QLoRA | ✅ | ❌ | - | 量化不支持 |
 | DPO | ✅ | 🚧 | - | 待验证 |
-| Megatron TP/PP | ✅ | 🚧 | - | 待验证 |
+| Megatron TP/PP | ✅ | ✅ | cookbook/megatron/ascend/tp_npu.py | 已验证 |
 | Flash Attention | ✅ | ⚠️ | - | 部分算子不支持 |
 
 **图例**：✅ 已验证 | 🚧 待验证 | ⚠️ 部分支持 | ❌ 不支持

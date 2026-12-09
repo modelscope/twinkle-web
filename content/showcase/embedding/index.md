@@ -7,7 +7,7 @@ date: 2026-05-28
 
 Train embedding models with InfoNCE contrastive loss. Supports both full-parameter and LoRA fine-tuning.
 
-[View full source →](https://github.com/modelscope/twinkle/blob/main/cookbook/exp/embedding/train_embedding_full_ddp.py)
+[View full source →](https://github.com/modelscope/twinkle/blob/main/cookbook/client/twinkle/embedding.py)
 
 ```python
 import twinkle

@@ -33,26 +33,20 @@ Twinkle 支持在共享基座模型上同时进行多租户训练，大幅降低
 
 启动多租户训练服务端：
 
-```python
-# server.py
-import twinkle
-from twinkle import DeviceGroup, DeviceMesh
+服务端用 YAML 配置启动，多租户由 model application 的 `adapter_config`（`adapter_timeout`、`adapter_max_lifetime`）与 `max_loras` 控制：
 
-device_groups = [
-    DeviceGroup(name='model', ranks=4, device_type='cuda'),
-    DeviceGroup(name='sampler', ranks=4, device_type='cuda'),
-    DeviceGroup(name='utility', ranks=0, device_type='cpu'),
-]
-
-twinkle.initialize(mode='http', groups=device_groups)
+```bash
+twinkle-server launch -c server_config.yaml
 ```
+
+完整配置见[服务端与客户端](server-client/)。
 
 ## 客户端训练
 
 ### 租户 A：SFT 训练
 
 ```python
-from twinkle import init_twinkle_client
+from twinkle_client import init_twinkle_client
 from twinkle_client.model import MultiLoraTransformersModel
 from peft import LoraConfig
 
@@ -87,13 +81,14 @@ sampler.set_template('Qwen3_5Template', model_id='ms://Qwen/Qwen3.5-4B')
 for batch in dataloader:
     # 采样生成
     responses = sampler.sample(inputs=batch, adapter_uri=adapter_path)
+    inputs = [seq.new_input_feature for r in responses for seq in r.sequences]
     
     # 计算奖励和优势
     rewards = reward_fn(responses)
     advantages = advantage_fn(rewards)
     
     # 训练
-    model.forward_backward(inputs=responses, advantages=advantages)
+    model.forward_backward(inputs=inputs, advantages=advantages)
     model.clip_grad_and_step()
 ```
 

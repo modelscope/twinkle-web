@@ -33,8 +33,8 @@ Twinkle 是一个面向生产的大模型训练框架，采用组件化架构：
 
 | 组件 | 要求 | 备注 |
 |------|------|------|
-| Python | >= 3.11, < 3.13 | 推荐 3.11 |
-| PyTorch | >= 2.0 | NPU 需要 2.7.1 |
+| Python | >= 3.11, < 3.14 | 推荐 3.11 |
+| PyTorch | >= 2.6 | NPU 需要 2.7.1 |
 | GPU | A10/A100/H100/RTX | T4/V100 支持有限 |
 | NPU | 昇腾 910 系列 | 可选 |
 
@@ -234,10 +234,10 @@ Auto Research 是 Twinkle 内置的 LLM Agent 终端，通过自然语言对话�
 pip install twinkle-client
 
 # 使用本地 LLM 启动 Auto Research
-twinkle-tui --llm-base-url http://localhost:11434/v1 --llm-model qwen3.5
+twinkle-auto --llm-base-url http://localhost:11434/v1 --llm-model qwen3.5
 
 # 或使用远程 API
-twinkle-tui --llm-base-url https://api.example.com/v1 --llm-api-key sk-xxx --llm-model gpt-4o
+twinkle-auto --llm-base-url https://api.example.com/v1 --llm-api-key sk-xxx --llm-model gpt-4o
 ```
 
 **你可以这样对话：**

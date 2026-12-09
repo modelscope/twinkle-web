@@ -26,10 +26,10 @@ The architecture decouples **model hosting (Server)** and **training logic (Clie
 
 ## Two Model Backends
 
-| Backend | use_megatron | Description |
+| Backend | backend | Description |
 |---------|--------------|-------------|
-| **Transformers** | `false` | HuggingFace Transformers, suitable for most scenarios |
-| **Megatron** | `true` | Megatron-LM, for ultra-large-scale models with advanced parallelization |
+| **Transformers** | `backend: transformers` | HuggingFace Transformers, suitable for most scenarios |
+| **Megatron** | `backend: megatron` | Megatron-LM, for ultra-large-scale models with advanced parallelization |
 
 ## Two Client Modes
 
@@ -53,52 +53,109 @@ The architecture decouples **model hosting (Server)** and **training logic (Clie
 Create `server_config.yaml`:
 
 ```yaml
-model:
-  model_id: Qwen/Qwen3.5-4B
-  use_megatron: false
-  torch_dtype: bfloat16
+# Server config: Ray Serve applications; each application is one service component
+proxy_location: EveryNode
+trust_remote_code: true
 
-server:
+http_options:
   host: 0.0.0.0
   port: 8000
-  num_replicas: 1
 
-ray:
-  num_gpus: 4
+persistence:
+  mode: memory                    # memory | redis
+
+applications:
+  # 1. Gateway: client connections, training-run records, checkpoint listing
+  - name: server
+    route_prefix: /api/v1         # API prefix (Tinker-compatible)
+    import_path: server
+    args:
+      server_config:
+        per_token_model_limit: 3  # Max models (adapters) mounted per token
+      supported_models:
+        - Qwen/Qwen3.5-4B
+    deployments:
+      - name: GatewayServer
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 1
+        ray_actor_options:
+          num_cpus: 0.1
+
+  # 2. Model service: hosts the base model and runs training
+  - name: models-Qwen3.5-4B
+    route_prefix: /api/v1/model/Qwen/Qwen3.5-4B
+    import_path: model
+    args:
+      backend: transformers       # transformers | megatron
+      model_id: "ms://Qwen/Qwen3.5-4B"
+      nproc_per_node: 1           # GPU processes per training instance
+      device_group:
+        name: model
+        ranks: 1
+        device_type: cuda
+      device_mesh:
+        device_type: cuda
+        dp_size: 1
+      adapter_config:
+        adapter_timeout: 30       # Release the adapter after this many heartbeat-less seconds
+    deployments:
+      - name: ModelManagement
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 1
+        ray_actor_options:
+          num_cpus: 0.1
+
+  # 3. Sampler service / 4. processor service: see cookbook/client/server for full configs
 ```
 
 Start the server:
 
-```python
-# server.py
-from twinkle.server import TwinkleServer
-
-server = TwinkleServer.from_config('server_config.yaml')
-server.run()
-```
-
 ```bash
-python server.py
+# Single node: start Ray first, then launch the server from the config
+ray start --head --port=6379 --num-gpus=1
+twinkle-server launch -c server_config.yaml
 ```
+
+`twinkle-server` also provides `check-config` (validate the config), `print-config` (print the merged config) and a subcommand to clear persisted data; the config path can also be passed via `TWINKLE_SERVER_CONFIG`.
 
 ### Megatron Backend
 
-For ultra-large models with tensor/pipeline parallelism:
+For tensor / pipeline parallelism on very large models:
 
 ```yaml
-model:
-  model_id: Qwen/Qwen3.5-9B
-  use_megatron: true
-  torch_dtype: bfloat16
-  tensor_parallel_size: 4
-  pipeline_parallel_size: 2
-
-server:
-  host: 0.0.0.0
-  port: 8000
-
-ray:
-  num_gpus: 8
+applications:
+  - name: models-Qwen3.8-27B
+    route_prefix: /api/v1/model/Qwen/Qwen3.8-27B
+    import_path: model
+    args:
+      backend: megatron                        # Megatron-LM backend
+      model_id: "ms://Qwen/Qwen3.8-27B"
+      max_length: 32768
+      train_mode: lora
+      adapter_config:
+        adapter_timeout: 120                   # Release the adapter after this many heartbeat-less seconds
+        adapter_max_lifetime: 36000           # Max adapter lifetime in seconds
+      max_loras: 3                             # LoRAs mounted per instance
+      min_replicas: 0                          # Do not reserve training GPUs at startup
+      max_replicas: 2
+      idle_timeout_s: 600
+      nproc_per_node: 2                        # Two workers per training instance
+      device_group:
+        name: model
+        ranks: 2
+        device_type: cuda
+      device_mesh:
+        device_type: cuda
+        dp_size: 1
+    deployments:
+      - name: ModelManagement
+        autoscaling_config:
+          min_replicas: 1
+          max_replicas: 1
+        ray_actor_options:
+          num_cpus: 0.1
 ```
 
 ## Client Usage
@@ -108,7 +165,7 @@ ray:
 ```python
 import os
 from peft import LoraConfig
-from twinkle import init_twinkle_client
+from twinkle_client import init_twinkle_client
 from twinkle.dataloader import DataLoader
 from twinkle.dataset import Dataset, DatasetMeta
 from twinkle_client.model import MultiLoraTransformersModel
@@ -152,7 +209,7 @@ For compatibility with existing Tinker code:
 
 ```python
 import os
-from twinkle import init_tinker_client
+from twinkle_client import init_tinker_client
 
 # Patch Tinker SDK
 init_tinker_client()
@@ -182,7 +239,7 @@ import os
 from tinker import types
 from twinkle.data_format import Message, Trajectory
 from twinkle.template import Template
-from twinkle import init_tinker_client
+from twinkle_client import init_tinker_client
 
 init_tinker_client()
 from tinker import ServiceClient
@@ -229,50 +286,35 @@ for seq in result.sequences:
 
 Complete examples in `cookbook/client/`:
 
-```
+```text
 cookbook/client/
-├── server/                         # Server configurations
-│   ├── transformer/
-│   │   ├── server.py
-│   │   ├── server_config.yaml
-│   │   └── run.sh
-│   └── megatron/
-│       ├── server.py
-│       └── server_config.yaml
-├── twinkle/                        # Twinkle Client examples
-│   ├── self_host/
-│   │   ├── self_congnition.py      # SFT training
-│   │   ├── short_math_grpo.py      # GRPO training
-│   │   ├── dpo.py                  # DPO training
-│   │   ├── multi_modal.py          # Multimodal training
-│   │   └── sample.py               # Inference
-│   └── modelscope/
-│       ├── self_congnition.py      # ModelScope TaaS SFT
-│       └── multi_modal.py          # ModelScope TaaS multimodal
-└── tinker/                         # Tinker Client examples
-    ├── self_host/
-    │   ├── self_cognition.py       # SFT training
-    │   ├── lora.py                 # LoRA training
-    │   ├── short_math_grpo.py      # GRPO training
-    │   ├── dpo.py                  # DPO training
-    │   ├── multi_modal.py          # Multimodal training
-    │   └── sample.py               # Inference
-    └── modelscope/
-        ├── self_cognition.py       # ModelScope TaaS SFT
-        ├── short_math_grpo.py      # ModelScope TaaS GRPO
-        └── sample.py               # ModelScope TaaS inference
+├── server/                         # 服务端配置与启动脚本
+│   ├── transformer/                # Transformers 后端：server_config*.yaml、run.sh
+│   └── megatron/                   # Megatron 后端：server_config*.yaml、run.sh
+├── twinkle/                        # Twinkle Client 示例
+│   ├── self_cognition.py           # SFT
+│   ├── short_math_grpo.py          # GRPO
+│   ├── dpo.py                      # DPO
+│   ├── multi_modal.py              # 多模态
+│   ├── embedding.py · reranker.py · seq_cls.py   # Embedding / 重排 / 序列分类
+│   ├── multi_turn_rollout.py       # 多轮工具调用 rollout
+│   └── sample.py                   # 推理
+├── tinker/                         # Tinker Client 示例
+│   ├── self_cognition.py · lora.py · dpo.py · short_math_grpo.py · multi_modal.py
+│   └── sample.py · upload_to_hub.py
+├── async_rl/                       # 服务端编排的异步 GRPO 与多轮 rollout
+└── swift_model/                    # 经 swift 模型服务接入
 ```
 
 ## Running
 
 ```bash
-# 1. Start Server
-python cookbook/client/server/megatron/server.py
+# 1. Start the server (the script starts Ray, then runs twinkle-server launch)
+bash cookbook/client/server/transformer/run.sh
 
-# 2. Run Client (in another terminal)
-# Tinker Client
-python cookbook/client/tinker/self_host/self_cognition.py
+# 2. Run a client (another terminal; address and token come from TWINKLE_SERVER_URL / TWINKLE_SERVER_TOKEN)
+python cookbook/client/tinker/self_cognition.py
 
-# Or Twinkle Client
-python cookbook/client/twinkle/self_host/self_cognition.py
+# Or the Twinkle Client
+python cookbook/client/twinkle/self_cognition.py
 ```

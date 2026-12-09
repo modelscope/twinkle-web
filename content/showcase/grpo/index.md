@@ -14,7 +14,6 @@ import twinkle
 from twinkle import DeviceMesh, DeviceGroup, get_logger
 from twinkle.advantage import GRPOAdvantage
 from twinkle.checkpoint_engine import CheckpointEngineManager
-from twinkle.cli import CLI
 from twinkle.data_format import SamplingParams
 from twinkle.dataloader import DataLoader
 from twinkle.dataset import Dataset, DatasetMeta
@@ -23,7 +22,6 @@ from twinkle.processor import InputProcessor
 from twinkle.reward import GSM8KAccuracyReward, GSM8KFormatReward
 from twinkle.sampler import vLLMSampler
 
-args = CLI.from_args()
 MODEL_GPUS, SAMPLER_GPUS = 4, 4
 
 device_groups = [

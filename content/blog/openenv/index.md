@@ -63,14 +63,14 @@ The `tools()` method returns OpenAI function-call schemas so the LLM knows what 
 from twinkle_agentic.envs.env_tool import EnvTool
 
 # Wrap an env — creates one tool per env.tools() entry
-tools = EnvTool.from_env(my_env)
+tools = EnvTool.from_env(my_env, episode_id='episode-0')
 for tool in tools:
     tool_manager.register(tool)
 ```
 
 When the LLM generates a tool call, `EnvTool.__call__` dispatches to `env.step()` and returns the observation string. The caller can inspect:
 - `tool.done` — whether the episode terminated
-- `tool.episode_reward` — cumulative reward from `info['episode_reward']`
+- Each `EnvTool` binds to the env session opened per `episode_id`; `MultiTurnRollout` calls `env.close(episode_id)` at episode end and stores its return value as the trajectory's `rewards.env`; scoring that needs the workspace goes into the `on_episode_end(trajectory, env, episode_id)` callback
 
 This design decouples environment implementation from the rollout engine — any `Env` can be plugged into the existing `MultiTurnRollout` without changes.
 
@@ -164,7 +164,7 @@ env = OpenEnv(
 )
 
 # 2. Wrap as tools
-tools = EnvTool.from_env(env)
+tools = EnvTool.from_env(env, episode_id='episode-0')
 
 # 3. Register with ToolManager
 for tool in tools:

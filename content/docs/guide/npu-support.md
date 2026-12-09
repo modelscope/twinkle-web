@@ -9,9 +9,9 @@ Twinkle supports Huawei Ascend NPU for training. This guide covers installation 
 
 | Component | Version | Notes |
 |-----------|---------|-------|
-| Python | >= 3.11, < 3.13 | 3.11 recommended |
+| Python | >= 3.11, < 3.14 | 3.11 recommended |
 | Ascend HDK | Latest | Hardware driver and firmware |
-| CANN Toolkit | 8.3.RC1+ | ~10GB disk space |
+| CANN Toolkit | 8.5.1+ | ~10GB disk space |
 | PyTorch | 2.7.1 | Must match torch_npu |
 | torch_npu | 2.7.1 | Must match PyTorch |
 
@@ -40,7 +40,7 @@ Follow the [torch_npu Official Installation Guide](https://gitcode.com/Ascend/py
 ```bash
 git clone https://github.com/modelscope/twinkle.git
 cd twinkle
-pip install -e ".[transformers,ray]"
+pip install -e .
 ```
 
 ### Install vLLM (Optional)
@@ -48,8 +48,8 @@ pip install -e ".[transformers,ray]"
 For vLLMSampler support:
 
 ```bash
-pip install vllm==0.11.0
-pip install vllm-ascend==0.11.0rc3
+pip install vllm==0.14.0
+pip install vllm-ascend==0.14.0rc1
 ```
 
 {{% callout type="info" %}}
@@ -89,11 +89,11 @@ python cookbook/transformers/fsdp2.py
 
 ### GRPO Reinforcement Learning (8-card)
 
-**Example**: [cookbook/rl/grpo.py](https://github.com/modelscope/twinkle/blob/main/cookbook/rl/grpo/grpo.py)
+**Example**: [cookbook/rl/grpo/grpo.py](https://github.com/modelscope/twinkle/blob/main/cookbook/rl/grpo/grpo.py)
 
 ```bash
 export ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
-python cookbook/rl/grpo.py
+python cookbook/rl/grpo/grpo.py
 ```
 
 ### DP + FSDP Configuration
@@ -116,26 +116,26 @@ device_mesh = DeviceMesh(
 |----------|-------------|-------------|--------|
 | DP | Data Parallel | ✅ | Verified |
 | FSDP | Fully Sharded Data Parallel | ✅ | Verified |
-| TP | Tensor Parallel (Megatron) | 🚧 | To be verified |
-| PP | Pipeline Parallel (Megatron) | 🚧 | To be verified |
-| CP | Context Parallel | 🚧 | To be verified |
-| EP | Expert Parallel (MoE) | 🚧 | To be verified |
+| TP | Tensor Parallel (Megatron) | ✅ | Verified (cookbook/megatron/ascend/tp_npu.py) |
+| PP | Pipeline Parallel (Megatron) | ✅ | Verified (cookbook/megatron/ascend/tp_npu.py) |
+| CP | Context Parallel | ✅ | Verified (cookbook/megatron/ascend/tp_moe_cp_npu.py) |
+| EP | Expert Parallel (MoE) | ✅ | Verified (cookbook/megatron/ascend/tp_moe_npu.py) |
 
 ## Feature Support Matrix
 
 | Feature | GPU | NPU | Example | Notes |
 |---------|-----|-----|---------|-------|
 | SFT + LoRA | ✅ | ✅ | cookbook/transformers/fsdp2.py | Verified |
-| GRPO | ✅ | ✅ | cookbook/rl/grpo.py | Verified |
+| GRPO | ✅ | ✅ | cookbook/rl/grpo/grpo.py | Verified |
 | DP Parallelism | ✅ | ✅ | cookbook/transformers/fsdp2.py | Verified |
 | FSDP Parallelism | ✅ | ✅ | cookbook/transformers/fsdp2.py | Verified |
 | Ray Distributed | ✅ | ✅ | cookbook/transformers/fsdp2.py | Verified |
-| TorchSampler | ✅ | ✅ | cookbook/rl/grpo.py | Verified |
-| vLLMSampler | ✅ | ✅ | cookbook/rl/grpo.py | Verified |
+| TransformersSampler | ✅ | ✅ | cookbook/rl/grpo/grpo.py | Verified |
+| vLLMSampler | ✅ | ✅ | cookbook/rl/grpo/grpo.py | Verified |
 | Full Fine-tuning | ✅ | 🚧 | - | To be verified |
 | QLoRA | ✅ | ❌ | - | Quantization not supported |
 | DPO | ✅ | 🚧 | - | To be verified |
-| Megatron TP/PP | ✅ | 🚧 | - | To be verified |
+| Megatron TP/PP | ✅ | ✅ | cookbook/megatron/ascend/tp_npu.py | Verified |
 | Flash Attention | ✅ | ⚠️ | - | Some operators not supported |
 
 **Legend**: ✅ Verified | 🚧 To be verified | ⚠️ Partial support | ❌ Not supported

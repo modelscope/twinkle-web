@@ -154,7 +154,7 @@ sampling_params = SamplingParams(
     logprobs=1
 )
 
-responses = sampler.sample(prompts, sampling_params)
+responses = sampler.sample(trajectories, sampling_params)
 ```
 
 ## Template
@@ -223,7 +223,7 @@ advantages = advantage_fn(rewards, num_generations=8, scale='group')
 from twinkle.metric import CompletionRewardMetric
 
 metrics = CompletionRewardMetric()
-metrics.accumulate(completion_lengths=lengths, rewards=rewards)
+metrics.accumulate(completion_lengths=lengths, rewards={'accuracy': rewards})
 log_dict = metrics.calculate()
 ```
 

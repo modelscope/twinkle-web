@@ -133,11 +133,15 @@ twinkle.initialize(mode='ray', nproc_per_node=8, groups=device_group)
 
 训练即服务部署：
 
-```python
-# 服务端
-twinkle.initialize(mode='http', ...)
+服务端用 YAML 配置启动（配置格式见[服务端与客户端](server-client/)），客户端通过 `twinkle_client` 连接：
 
-# 客户端
+```bash
+twinkle-server launch -c server_config.yaml
+```
+
+```python
+from twinkle_client import init_twinkle_client
+
 client = init_twinkle_client(base_url='http://localhost:8000')
 ```
 
@@ -151,7 +155,7 @@ client = init_twinkle_client(base_url='http://localhost:8000')
 | Preprocessor | `twinkle.preprocessor.Preprocessor` | 数据 ETL |
 | Filter | `twinkle.preprocessor.Filter` | 数据校验 |
 | InputProcessor | `twinkle.processor.InputProcessor` | 任务输入处理 |
-| Model | `twinkle.model.TwinkleModel` | 大模型封装 |
+| Model | `twinkle.model.base.TrainableModel` | 大模型封装 |
 | Sampler | `twinkle.sampler.Sampler` | 采样策略 |
 | Reward | `twinkle.reward.Reward` | RL 奖励函数 |
 | Advantage | `twinkle.advantage.Advantage` | 优势估计 |

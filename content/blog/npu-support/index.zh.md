@@ -17,11 +17,11 @@ Twinkle 通过全面的 monkey-patching 系统为**华为昇腾 NPU** 提供一�
 
 ## Kernel 架构
 
-Twinkle 的 kernel 模块（`twinkle.kernel`）提供统一入口 `kernelize_model()`，自动检测设备类型并应用对应优化：
+Twinkle 的 kernel 模块（`twinkle.kernel`）提供统一入口 `kernelize()`，自动检测设备类型并应用对应优化：
 
 ```python
-from twinkle.kernel import kernelize_model
-model = kernelize_model(model, device='npu')  # 或自动检测
+from twinkle.kernel import kernelize
+model = kernelize(model)  # 默认 mapping 按设备自动选算子链
 ```
 
 在 NPU 设备上，以下融合算子会被**无条件应用**：
